@@ -2234,6 +2234,12 @@ function MenuComponentManager:set_crimenet_contract_one_down(one_down)
 	end
 end
 
+function MenuComponentManager:set_crimenet_contract_job_wrapper(job_wrapper)
+	if self._crimenet_contract_gui then
+		self._crimenet_contract_gui:set_job_wrapper(job_wrapper)
+	end
+end
+
 function MenuComponentManager:_create_crimenet_filters_gui(node)
 	self:close_crimenet_filters_gui()
 

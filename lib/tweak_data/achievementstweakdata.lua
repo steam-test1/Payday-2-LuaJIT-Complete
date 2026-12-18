@@ -1085,6 +1085,15 @@ function AchievementsTweakData:init(tweak_data)
 			enemies = {
 				"auctioneer_boss"
 			}
+		},
+		xm26_personal_1 = {
+			award = "xm26_personal_1",
+			variant = "graze",
+			weapon_type = "snp",
+			weapons = {
+				"perry",
+				"model70"
+			}
 		}
 	}
 	self.enemy_melee_hit_achievements = {
@@ -5151,44 +5160,68 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		fex_1 = {
 			award = "fex_1",
-			job = "fex",
-			difficulty = normal_and_above
+			difficulty = normal_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_2 = {
 			award = "fex_2",
-			job = "fex",
-			difficulty = hard_and_above
+			difficulty = hard_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_3 = {
 			award = "fex_3",
-			job = "fex",
-			difficulty = veryhard_and_above
+			difficulty = veryhard_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_4 = {
 			award = "fex_4",
-			job = "fex",
-			difficulty = overkill_and_above
+			difficulty = overkill_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_5 = {
 			award = "fex_5",
-			job = "fex",
-			difficulty = easywish_and_above
+			difficulty = easywish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_6 = {
 			award = "fex_6",
-			job = "fex",
-			difficulty = deathwish_and_above
+			difficulty = deathwish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_7 = {
 			award = "fex_7",
-			job = "fex",
-			difficulty = sm_wish_and_above
+			difficulty = sm_wish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		fex_8 = {
 			award = "fex_8",
-			job = "fex",
 			one_down = true,
-			difficulty = sm_wish_and_above
+			difficulty = sm_wish_and_above,
+			jobs = {
+				"fex",
+				"fex_xmas"
+			}
 		},
 		chas_1 = {
 			award = "chas_1",
@@ -5595,7 +5628,8 @@ function AchievementsTweakData:init(tweak_data)
 			stealth = true,
 			difficulty = easywish_and_above,
 			jobs = {
-				"fex"
+				"fex",
+				"fex_xmas"
 			},
 			player_style = {
 				styles = {
@@ -6944,7 +6978,10 @@ function AchievementsTweakData:init(tweak_data)
 		"peta",
 		"moon",
 		"bex",
-		"fex",
+		{
+			"fex",
+			"fex_xmas"
+		},
 		"chca"
 	}
 	self.job_list.hector = {
@@ -6983,7 +7020,10 @@ function AchievementsTweakData:init(tweak_data)
 	self.job_list.the_dentist = {
 		"big",
 		"mia",
-		"hox",
+		{
+			"hox",
+			"hox_xmas"
+		},
 		"mus",
 		"hox_3",
 		"kenaz"
@@ -7009,7 +7049,10 @@ function AchievementsTweakData:init(tweak_data)
 		"pbr2",
 		"wwh",
 		"brb",
-		"tag",
+		{
+			"tag",
+			"tag_xmas"
+		},
 		"des",
 		"sah",
 		"bph",
@@ -7555,31 +7598,41 @@ function AchievementsTweakData:init(tweak_data)
 	available_jobs.dream = nil
 	available_jobs.lucid = nil
 
-	for contact, list in pairs(self.job_list) do
-		for _, job_id in pairs(list) do
-			local job_data = tweak_data.narrative:job_data(job_id)
+	local function check_job(job_id, contact)
+		local job_data = tweak_data.narrative:job_data(job_id)
 
-			if job_data then
-				if contact ~= job_data.contact then
-					misplaced_jobs[job_id] = {
-						wrong = contact,
-						correct = job_data.contact
-					}
-				end
+		if job_data then
+			if contact ~= job_data.contact then
+				misplaced_jobs[job_id] = {
+					wrong = contact,
+					correct = job_data.contact
+				}
+			end
 
-				if tweak_data.narrative:has_job_wrapper(job_id) then
+			if tweak_data.narrative:has_job_wrapper(job_id) then
+				available_jobs[job_id] = nil
+
+				for _, job_id in ipairs(job_data.job_wrapper) do
 					available_jobs[job_id] = nil
-
-					for _, job_id in ipairs(job_data.job_wrapper) do
-						available_jobs[job_id] = nil
-					end
-				elseif jobs[job_id] then
-					available_jobs[job_id] = nil
-				else
-					Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
 				end
+			elseif jobs[job_id] then
+				available_jobs[job_id] = nil
 			else
 				Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
+			end
+		else
+			Application:error_no_stack("[TWEAKDATA:ACHIEVEMENTS] Job missing in narrative", job_id)
+		end
+	end
+
+	for contact, list in pairs(self.job_list) do
+		for _, job in pairs(list) do
+			if type(job) == "table" then
+				for _, job_id in ipairs(job) do
+					check_job(job_id, contact)
+				end
+			else
+				check_job(job, contact)
 			end
 		end
 	end
@@ -8825,6 +8878,12 @@ local function from_complete_heist_stats_item(self, item)
 		local res = table.list_to_set(heists)
 
 		for _, job in pairs(heists) do
+			if type(job) == "table" then
+				res[job] = nil
+				job = job[1]
+				res[job] = true
+			end
+
 			for _, difficulty in ipairs(item.difficulty) do
 				if managers.statistics:completed_job(job, difficulty, item.one_down) > 0 then
 					res[job] = nil

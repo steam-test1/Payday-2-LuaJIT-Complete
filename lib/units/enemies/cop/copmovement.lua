@@ -643,21 +643,23 @@ function CopMovement:_upd_actions(t)
 				end
 
 				self._ext_brain:action_complete_clbk(action)
-
-				for _, action in ipairs(a_actions) do
-					if action then
-						has_no_action = nil
-
-						break
-					end
-				end
 			else
 				if action.update then
 					action:update(t)
 				end
 
-				need_upd = need_upd or action.need_upd and action:need_upd()
+				need_upd = need_upd or action.need_upd and action:need_upd() or action.expired and action:expired() or false
 				has_no_action = nil
+			end
+		end
+	end
+
+	if has_no_action then
+		for _, action in ipairs(a_actions) do
+			if action then
+				has_no_action = nil
+
+				break
 			end
 		end
 	end
@@ -3251,8 +3253,59 @@ function CopMovement:sync_action_dodge_end()
 	self:_cancel_latest_action("dodge")
 end
 
-function CopMovement:sync_action_aim_end()
-	self:_cancel_latest_action("shoot")
+function CopMovement:sync_action_aim_state(state)
+	if not state and not self._ext_anim.reload then
+		local weapon = self._ext_inventory:equipped_unit()
+		local weapon_base = alive(weapon) and weapon:base()
+		local ammo_base = weapon_base and weapon_base.ammo_base and weapon_base:ammo_base()
+
+		if ammo_base and ammo_base.get_ammo_remaining_in_clip and ammo_base:get_ammo_remaining_in_clip() == 0 then
+			ammo_base:on_reload()
+		end
+	end
+
+	local new_action_type = state and "shoot" or self._ext_anim.reload and "reload" or "idle"
+	local action_to_stop_type = state and "reload" or "shoot"
+	local body_part = 3
+	local new_action_desc = {
+		type = new_action_type,
+		body_part = body_part
+	}
+
+	if state then
+		new_action_desc.block_type = "action"
+	end
+
+	if self._queued_actions then
+		for i = #self._queued_actions, 1, -1 do
+			local action_desc = self._queued_actions[i]
+
+			if action_desc.body_part == body_part and action_desc.type == action_to_stop_type then
+				table.remove(self._queued_actions, i)
+				self:action_request(new_action_desc)
+				self:_chk_start_queued_action()
+
+				return
+			end
+		end
+	end
+
+	local action = self._active_actions[body_part]
+
+	if action and action:type() == action_to_stop_type then
+		self._active_actions[body_part] = false
+
+		if action.on_exit then
+			action:on_exit(new_action_desc)
+		end
+
+		self:action_request(new_action_desc)
+		self._ext_brain:action_complete_clbk(action)
+	else
+		self:action_request(new_action_desc)
+	end
+
+	self:_chk_start_queued_action()
 end
 
 function CopMovement:sync_action_hurt_end()
@@ -3295,8 +3348,9 @@ function CopMovement:sync_action_hurt_end()
 			local res = CopMovement.action_request(self, action_data)
 		else
 			self:_chk_start_queued_action()
-			self._ext_brain:action_complete_clbk(action)
 		end
+
+		self._ext_brain:action_complete_clbk(action)
 
 		return
 	end
@@ -3855,6 +3909,10 @@ function CopMovement:_play_weapon_reload_animation_sfx(unit, event)
 end
 
 function CopMovement:on_weapon_add()
+	return
+end
+
+function CopMovement:sync_action_aim_end()
 	return
 end
 

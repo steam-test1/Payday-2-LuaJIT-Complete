@@ -1292,6 +1292,12 @@ function MenuSceneManager:_setup_event_presents(bonus)
 
 	table.shuffle(unit_names)
 
+	local opened_box_index = 576
+
+	if bonus and (tonumber(Application:date("%y")) <= 26 or math.random() > 0.7) then
+		opened_box_index = math.random(4)
+	end
+
 	local rotation, unit_index, unit_name, spawned_unit
 
 	for i, position in ipairs(positions) do
@@ -1300,6 +1306,10 @@ function MenuSceneManager:_setup_event_presents(bonus)
 		spawned_unit = World:spawn_unit(unit_name, position, rotation)
 
 		table.insert(self._event_units, spawned_unit)
+
+		if opened_box_index == i and spawned_unit:damage() then
+			spawned_unit:damage():has_then_run_sequence_simple("open")
+		end
 	end
 end
 
@@ -3998,20 +4008,71 @@ end
 
 function MenuSceneManager:spawn_infamy_weapon_preview(color_id)
 	Application:stack_dump()
+
+	local weapon_id = "wpn_fps_pis_judge"
+
 	self:add_one_frame_delayed_clbk(function()
 		self._use_item_grab = true
 
-		local blueprint = clone(tweak_data.weapon.factory.wpn_fps_pis_g17.default_blueprint)
+		local blueprint = clone(tweak_data.weapon.factory[weapon_id].default_blueprint)
 
-		managers.menu_scene:spawn_item_weapon("wpn_fps_pis_g17", blueprint, {
-			color_index = 10,
+		managers.menu_scene:spawn_item_weapon(weapon_id, blueprint, {
+			color_index = 5,
 			instance_id = "color_tan_khaki",
 			pattern_scale = 1,
 			quality = "mint",
 			id = color_id
 		}, nil, {
-			item_yaw = 220,
-			item_pos = Vector3(0, 0, 205)
+			item_yaw = 30,
+			item_pos = Vector3(0, 0.5, 205)
+		})
+	end)
+end
+
+function MenuSceneManager:spawn_infamy_weapon_mod_preview(weapon_mod_id)
+	Application:stack_dump()
+
+	local weapon_mod_data = tweak_data.weapon.factory.parts[weapon_mod_id]
+	local is_charm = weapon_mod_data.type == "charm"
+	local weapon_id = "wpn_fps_pis_judge"
+	local position, yaw = Vector3(0, 0, 209), 30
+
+	if is_charm then
+		position = Vector3(28, 7.4, 202)
+		yaw = 30
+	else
+		local potential_weapons = managers.weapon_factory:get_weapons_uses_part(weapon_mod_id)
+
+		weapon_id = potential_weapons and potential_weapons[1] or weapon_id
+	end
+
+	local weapon_factory_data = tweak_data.weapon.factory[weapon_id]
+
+	if not weapon_factory_data then
+		Application:error("[MenuSceneManager:spawn_infamy_weapon_mod_preview]", weapon_mod_id, weapon_id)
+
+		return
+	end
+
+	self:add_one_frame_delayed_clbk(function()
+		self._use_item_grab = not is_charm
+
+		local blueprint = table.list_union({
+			weapon_mod_id
+		}, weapon_factory_data.default_blueprint)
+		local duped_parts = managers.weapon_factory:get_duplicate_parts_by_type(blueprint)
+
+		for _, key in dpairs(duped_parts) do
+			local index = table.index_of(blueprint, key)
+
+			if index ~= -1 then
+				table.remove(blueprint, index)
+			end
+		end
+
+		managers.menu_scene:spawn_item_weapon(weapon_id, blueprint, nil, nil, {
+			item_pos = position,
+			item_yaw = yaw
 		})
 	end)
 end

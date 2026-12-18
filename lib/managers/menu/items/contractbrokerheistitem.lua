@@ -555,15 +555,28 @@ function ContractBrokerHeistItem:trigger()
 		difficulty_id = tweak_data:difficulty_to_index(difficulty)
 	end
 
+	local job_id = self._job_data.job_id
+	local contract_visuals = job_tweak.contract_visuals
+	local variations = tweak_data.narrative:get_job_variations(job_id)
+
+	if variations then
+		job_id = variations[1].id
+
+		local variation_job_tweak = tweak_data.narrative:job_data(job_id)
+
+		contract_visuals = variation_job_tweak.contract_visuals
+	end
+
 	managers.menu:open_node(node, {
 		{
 			customize_contract = true,
-			job_id = self._job_data.job_id,
+			job_id = job_id,
 			difficulty = difficulty,
 			difficulty_id = difficulty_id,
+			job_wrapper = variations,
 			professional = is_professional,
 			competitive = is_competitive,
-			contract_visuals = job_tweak.contract_visuals
+			contract_visuals = contract_visuals
 		}
 	})
 end

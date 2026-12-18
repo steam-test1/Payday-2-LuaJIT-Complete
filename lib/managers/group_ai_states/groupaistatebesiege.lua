@@ -1,3 +1,22 @@
+local mvec3_set = mvector3.set
+local mvec3_set_z = mvector3.set_z
+local mvec3_set_stat = mvector3.set_static
+local mvec3_set_zero = mvector3.set_zero
+local mvec3_add = mvector3.add
+local mvec3_mul = mvector3.multiply
+local mvec3_div = mvector3.divide
+local mvec3_dist = mvector3.distance
+local mvec3_dist_sq = mvector3.distance_sq
+local mvec3_step = mvector3.step
+local mvec3_lerp = mvector3.lerp
+local mvec3_copy = mvector3.copy
+local tmp_vec1 = Vector3()
+local tmp_vec2 = Vector3()
+local tmp_vec3 = Vector3()
+local PlayerDebugDrawOffset = Vector3(0, 0, -20)
+local SpawnGroupDebugDrawOffset = Vector3(0, 0, 2500)
+local SpawnPointDebugDrawOffset = Vector3(0, 0, 200)
+
 GroupAIStateBesiege = GroupAIStateBesiege or class(GroupAIStateBase)
 GroupAIStateBesiege._MAX_SIMULTANEOUS_SPAWNS = 3
 GroupAIStateBesiege._POLICE_ACTIVITY_DELAY = 2
@@ -627,7 +646,7 @@ function GroupAIStateBesiege:_upd_assault_task()
 
 		for criminal_key, criminal_data in pairs(self._player_criminals) do
 			if not criminal_data.status then
-				local dis = mvector3.distance_sq(target_pos, criminal_data.m_pos)
+				local dis = mvec3_dist_sq(target_pos, criminal_data.m_pos)
 
 				if not nearest_dis or dis < nearest_dis then
 					nearest_dis = dis
@@ -705,7 +724,7 @@ function GroupAIStateBesiege:_verify_anticipation_spawn_point(sp_data)
 		return true
 	else
 		for criminal_key, c_data in pairs(self._criminals) do
-			if not c_data.status and not c_data.is_deployable and mvector3.distance(sp_data.pos, c_data.m_pos) < 2500 and math.abs(sp_data.pos.z - c_data.m_pos.z) < 300 then
+			if not c_data.status and not c_data.is_deployable and mvec3_dist(sp_data.pos, c_data.m_pos) < 2500 and math.abs(sp_data.pos.z - c_data.m_pos.z) < 300 then
 				return
 			end
 		end
@@ -867,12 +886,12 @@ end
 function GroupAIStateBesiege:_find_spawn_points_near_area(target_area, nr_wanted, target_pos, max_dis, verify_clbk)
 	local all_areas = self._area_data
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
-	local mvec3_dis = mvector3.distance
 	local t = self._t
 	local distances = {}
 	local s_points = {}
 
 	target_pos = target_pos or target_area.pos
+	max_dis = max_dis and max_dis * max_dis
 
 	local to_search_areas = {
 		target_area
@@ -888,7 +907,7 @@ function GroupAIStateBesiege:_find_spawn_points_near_area(target_area, nr_wanted
 		if spawn_points then
 			for _, sp_data in ipairs(spawn_points) do
 				if t >= sp_data.delay_t and (not verify_clbk or verify_clbk(sp_data)) then
-					local my_dis = mvec3_dis(target_pos, sp_data.pos)
+					local my_dis = mvec3_dist_sq(target_pos, sp_data.pos)
 
 					if not max_dis or my_dis < max_dis then
 						local i = #distances
@@ -948,14 +967,9 @@ end
 
 function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_groups, target_pos, max_dis, verify_clbk)
 	local all_areas = self._area_data
-	local mvec3_dis = mvector3.distance_sq
-
-	max_dis = max_dis and max_dis * max_dis
-
 	local t = self._t
 	local valid_spawn_groups = {}
 	local valid_spawn_group_distances = {}
-	local total_dis = 0
 
 	target_pos = target_pos or target_area.pos
 
@@ -992,7 +1006,7 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 								local nxt = path[i][2]
 
 								if current and nxt then
-									dis = dis + mvector3.distance(current, nxt)
+									dis = dis + mvec3_dist(current, nxt)
 								end
 
 								current = nxt
@@ -1006,7 +1020,6 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 						local my_dis = self._graph_distance_cache[dis_id]
 
 						if not max_dis or my_dis < max_dis then
-							total_dis = total_dis + my_dis
 							valid_spawn_groups[spawn_group_id(spawn_group)] = spawn_group
 							valid_spawn_group_distances[spawn_group_id(spawn_group)] = my_dis
 						end
@@ -1039,15 +1052,8 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 		end
 	end
 
-	if total_dis == 0 then
-		total_dis = 1
-	end
-
 	local total_weight = 0
 	local candidate_groups = {}
-
-	self._debug_weights = {}
-
 	local dis_limit = self._groupai_tweak_data.ai_spawn_distance_limit
 
 	for i, dis in pairs(valid_spawn_group_distances) do
@@ -1060,8 +1066,12 @@ function GroupAIStateBesiege:_find_spawn_group_near_area(target_area, allowed_gr
 	end
 
 	if total_weight == 0 then
+		self._debug_weights = nil
+
 		return
 	end
+
+	self._debug_weights = {}
 
 	for _, group in ipairs(candidate_groups) do
 		table.insert(self._debug_weights, clone(group))
@@ -1443,27 +1453,30 @@ function GroupAIStateBesiege:_perform_group_spawning(spawn_task, force, use_last
 						end
 					end
 
-					spawned_unit:brain():set_spawn_entry(spawn_entry, u_data.tactics_map)
+					local brain_ext = spawned_unit:brain()
+
+					brain_ext:set_spawn_entry(spawn_entry, u_data.tactics_map)
 
 					u_data.rank = spawn_entry.rank
 
 					self:_add_group_member(spawn_task.group, u_key)
 
-					if spawned_unit:brain():is_available_for_assignment(objective) then
+					if brain_ext:is_available_for_assignment(objective) then
 						if objective.element then
 							objective.element:clbk_objective_administered(spawned_unit)
 						end
 
-						spawned_unit:brain():set_objective(objective)
+						brain_ext:set_objective(objective)
 					else
-						spawned_unit:brain():set_followup_objective(objective)
+						brain_ext:set_followup_objective(objective)
 					end
 
 					nr_units_spawned = nr_units_spawned + 1
 
 					if spawn_task.ai_task then
 						spawn_task.ai_task.force_spawned = spawn_task.ai_task.force_spawned + 1
-						spawned_unit:brain()._logic_data.spawned_in_phase = spawn_task.ai_task.phase
+
+						brain_ext:set_spawned_in_phase(spawn_task.ai_task.phase)
 					end
 
 					sp_data.delay_t = self._t + sp_data.interval
@@ -1831,10 +1844,9 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 	end
 
 	local ws = draw_data.workspace
-	local mid_pos1 = Vector3()
-	local mid_pos2 = Vector3()
+	local mid_pos1 = tmp_vec1
+	local mid_pos2 = tmp_vec2
 	local focus_enemy_pen = draw_data.pen_focus_enemy
-	local focus_player_brush = draw_data.brush_focus_player
 	local suppr_period = 0.4
 	local suppr_t = t % suppr_period
 
@@ -1852,48 +1864,18 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 
 	local function _f_draw_logic_name(u_key, l_data, draw_color)
 		local logic_name_text = logic_name_texts[u_key]
-		local text_str = l_data.name
+		local text_str = " logic( " .. l_data.name .. " )"
 
-		if l_data.objective then
-			text_str = text_str .. ":" .. l_data.objective.type
-		end
-
-		if not l_data.group and l_data.team then
-			text_str = l_data.team.id .. ":" .. text_str
-		end
-
-		if l_data.spawned_in_phase then
-			text_str = text_str .. ":" .. l_data.spawned_in_phase
-		end
+		text_str = text_str .. "\n objective( " .. (l_data.objective and l_data.objective.type or "nil") .. " )"
+		text_str = text_str .. "\n team( " .. (l_data.team and l_data.team.id or "nil") .. " )"
+		text_str = text_str .. "\n spawned_in_phase( " .. (l_data.spawned_in_phase or "nil") .. " )"
 
 		local ext_mov = l_data.unit:movement()
 		local active_actions = ext_mov._active_actions
 
 		if active_actions then
-			local full_body = active_actions[1]
-
-			if full_body then
-				local variant = full_body.variant
-
-				text_str = text_str .. ":action[1]( " .. full_body:type() .. " )"
-			end
-
-			local lower_body = active_actions[2]
-
-			if lower_body then
-				text_str = text_str .. ":action[2]( " .. lower_body:type() .. " )"
-			end
-
-			local upper_body = active_actions[3]
-
-			if upper_body then
-				text_str = text_str .. ":action[3]( " .. upper_body:type() .. " )"
-			end
-
-			local superficial = active_actions[4]
-
-			if superficial then
-				text_str = text_str .. ":action[4]( " .. superficial:type() .. " )"
+			for body_part, action in ipairs(active_actions) do
+				text_str = text_str .. "\n action[" .. body_part .. "]( " .. (action and action:type() or "nil") .. " )"
 			end
 		end
 
@@ -1913,8 +1895,15 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 
 		local my_head_pos = mid_pos1
 
-		mvector3.set(my_head_pos, l_data.unit:movement():m_head_pos())
-		mvector3.set_z(my_head_pos, my_head_pos.z + 30)
+		mvec3_set(my_head_pos, ext_mov:m_head_pos())
+
+		local logic_brush = draw_data["brush_logic_" .. l_data.name]
+
+		if logic_brush then
+			logic_brush:sphere(my_head_pos, 20)
+		end
+
+		mvec3_set_z(my_head_pos, my_head_pos.z + 50)
 
 		local my_head_pos_screen = camera:world_to_screen(my_head_pos)
 
@@ -1936,9 +1925,10 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 	local all_nav_segs = managers.navigation:get_all_nav_segments()
 
 	local function _f_draw_obj_pos(unit)
-		local brush
-		local objective = unit:brain():objective()
+		local brain_ext = unit:brain()
+		local objective = brain_ext:objective()
 		local objective_type = objective and objective.type
+		local brush
 
 		if objective_type == "guard" then
 			brush = draw_data.brush_guard
@@ -1970,33 +1960,38 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 			end
 		end
 
+		local mov_ext = unit:movement()
+
 		if obj_pos then
-			local u_pos = unit:movement():m_com()
+			local u_pos = mov_ext:m_com()
 
 			brush:cylinder(u_pos, obj_pos, 4, 3)
 			brush:sphere(u_pos, 24)
 		end
 
-		if unit:brain()._logic_data.is_suppressed then
-			mvector3.set(mid_pos1, unit:movement():m_pos())
-			mvector3.set_z(mid_pos1, mid_pos1.z + 220)
-			draw_data.brush_suppressed:cylinder(unit:movement():m_pos(), mid_pos1, 35)
+		if brain_ext:is_suppressed() then
+			mvec3_set(mid_pos1, mov_ext:m_pos())
+			mvec3_set_z(mid_pos1, mid_pos1.z + 220)
+			draw_data.brush_suppressed:cylinder(mov_ext:m_pos(), mid_pos1, 35)
 		end
 	end
 
-	local group_center = Vector3()
+	local group_center = tmp_vec1
 
 	for group_id, group in pairs(self._groups) do
+		mvec3_set_zero(group_center)
+
 		local nr_units = 0
 
 		for u_key, u_data in pairs(group.units) do
 			nr_units = nr_units + 1
 
-			mvector3.add(group_center, u_data.unit:movement():m_com())
+			mvec3_add(group_center, u_data.unit:movement():m_com())
 		end
 
 		if nr_units > 0 then
-			mvector3.divide(group_center, nr_units)
+			mvec3_div(group_center, nr_units)
+			mvec3_set_z(group_center, group_center.z + 200)
 
 			local gui_text = group_id_texts[group_id]
 			local group_pos_screen = camera:world_to_screen(group_center)
@@ -2031,24 +2026,27 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 				draw_data.pen_group:line(group_center, u_data.unit:movement():m_com())
 			end
 		end
-
-		mvector3.set_zero(group_center)
 	end
 
 	local function _f_draw_attention_on_player(l_data)
 		if l_data.attention_obj then
 			local my_head_pos = l_data.unit:movement():m_head_pos()
 			local e_pos = l_data.attention_obj.m_head_pos
-			local dis = mvector3.distance(my_head_pos, e_pos)
+			local base_ext = l_data.attention_obj.unit:base()
 
-			mvector3.step(mid_pos2, my_head_pos, e_pos, 300)
-			mvector3.lerp(mid_pos1, my_head_pos, mid_pos2, t % 0.5)
-			mvector3.step(mid_pos2, mid_pos1, e_pos, 50)
-			focus_enemy_pen:line(mid_pos1, mid_pos2)
+			if base_ext and base_ext.is_local_player then
+				e_pos = tmp_vec3
 
-			if l_data.attention_obj.unit:base() and l_data.attention_obj.unit:base().is_local_player then
-				focus_player_brush:sphere(my_head_pos, 20)
+				mvec3_set(e_pos, l_data.attention_obj.m_head_pos)
+				mvec3_add(e_pos, PlayerDebugDrawOffset)
 			end
+
+			local dis = mvec3_dist(my_head_pos, e_pos)
+
+			mvec3_step(mid_pos2, my_head_pos, e_pos, 300)
+			mvec3_lerp(mid_pos1, my_head_pos, mid_pos2, t % 0.5)
+			mvec3_step(mid_pos2, mid_pos1, e_pos, 50)
+			focus_enemy_pen:line(mid_pos1, mid_pos2)
 		end
 	end
 
@@ -2071,12 +2069,10 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 		for u_key, u_data in pairs(group_data.group) do
 			_f_draw_obj_pos(u_data.unit)
 
-			if camera then
-				local l_data = u_data.unit:brain()._logic_data
+			local l_data = u_data.unit:brain():logic_data()
 
-				_f_draw_logic_name(u_key, l_data, group_data.color)
-				_f_draw_attention_on_player(l_data)
-			end
+			_f_draw_logic_name(u_key, l_data, group_data.color)
+			_f_draw_attention_on_player(l_data)
 		end
 	end
 
@@ -2104,6 +2100,65 @@ function GroupAIStateBesiege:_draw_enemy_activity(t)
 
 			group_id_texts[group_id] = nil
 		end
+	end
+end
+
+function GroupAIStateBesiege:_draw_spawn_points()
+	local Application = Application
+
+	for area_id, area_data in pairs(self._area_data) do
+		local area_spawn_points = area_data.spawn_points
+
+		if area_spawn_points then
+			for _, sp_data in ipairs(area_spawn_points) do
+				Application:draw_sphere(sp_data.pos, 220, 0.1, 0.4, 0.6)
+			end
+		end
+
+		local area_spawn_groups = area_data.spawn_groups
+
+		if area_spawn_groups then
+			for _, spawn_group in ipairs(area_spawn_groups) do
+				mvec3_set(tmp_vec1, spawn_group.pos)
+				mvec3_add(tmp_vec1, SpawnGroupDebugDrawOffset)
+				Application:draw_cylinder(spawn_group.pos, tmp_vec1, 220, 0.2, 0.1, 0.75)
+
+				for _, sp_data in ipairs(spawn_group.spawn_pts) do
+					mvec3_set(tmp_vec1, sp_data.pos)
+					mvec3_add(tmp_vec1, SpawnPointDebugDrawOffset)
+					Application:draw_cylinder(sp_data.pos, tmp_vec1, 63, 0.1, 0.4, 0.6)
+					Application:draw_cylinder(spawn_group.pos, sp_data.pos, 20, 0.2, 0.1, 0.75)
+				end
+			end
+		end
+	end
+
+	if not self._debug_weights then
+		return
+	end
+
+	local offsets = {}
+
+	for _, data in ipairs(self._debug_weights) do
+		offsets[data.group.id] = offsets[data.group.id] or 0
+
+		mvec3_set(tmp_vec1, math.UP)
+		mvec3_mul(tmp_vec1, 2500)
+		mvec3_add(tmp_vec1, data.group.pos)
+		mvec3_set_stat(tmp_vec2, 0, 0, offsets[data.group.id])
+		mvec3_add(tmp_vec1, tmp_vec2)
+
+		local text = ""
+
+		text = text .. data.group_type
+		text = text .. " weight:" .. string.format("%.3f", data.wght)
+		text = text .. " cat weight:" .. string.format("%.3f", data.cat_weight)
+		text = text .. " dis weight:" .. string.format("%.3f", data.dis_weight)
+		text = text .. " distance:" .. string.format("%.3f", (data.group.distance or 0) / 100)
+
+		self._AI_draw_data.brush_spawn_group_weights:center_text(tmp_vec1, text)
+
+		offsets[data.group.id] = offsets[data.group.id] + 30
 	end
 end
 
@@ -2292,70 +2347,6 @@ function GroupAIStateBesiege:get_safe_enemy_loot_drop_point(start_nav_seg)
 	until #to_search_areas == 0
 end
 
-function GroupAIStateBesiege:_draw_spawn_points()
-	local all_areas = self._area_data
-	local tmp_vec3 = Vector3()
-
-	for area_id, area_data in pairs(all_areas) do
-		local area_spawn_points = area_data.spawn_points
-
-		if area_spawn_points then
-			for _, sp_data in ipairs(area_spawn_points) do
-				Application:draw_sphere(sp_data.pos, 220, 0.1, 0.4, 0.6)
-			end
-		end
-
-		local area_spawn_groups = area_data.spawn_groups
-
-		if area_spawn_groups then
-			for _, spawn_group in ipairs(area_spawn_groups) do
-				mvector3.set(tmp_vec3, math.UP)
-				mvector3.multiply(tmp_vec3, 2500)
-				mvector3.add(tmp_vec3, spawn_group.pos)
-				Application:draw_cylinder(spawn_group.pos, tmp_vec3, 220, 0.2, 0.1, 0.75)
-
-				for _, sp_data in ipairs(spawn_group.spawn_pts) do
-					mvector3.set(tmp_vec3, math.UP)
-					mvector3.multiply(tmp_vec3, 200)
-					mvector3.add(tmp_vec3, sp_data.pos)
-					Application:draw_cylinder(sp_data.pos, tmp_vec3, 63, 0.1, 0.4, 0.6)
-					Application:draw_cylinder(spawn_group.pos, sp_data.pos, 20, 0.2, 0.1, 0.75)
-				end
-			end
-		end
-	end
-
-	if self._debug_weights then
-		local camera = managers.viewport:get_current_camera()
-		local offsets = {}
-
-		if camera then
-			for _, data in ipairs(self._debug_weights) do
-				mvector3.set(tmp_vec3, math.UP)
-				mvector3.multiply(tmp_vec3, 2500)
-				mvector3.add(tmp_vec3, data.group.pos)
-
-				local text = ""
-
-				offsets[data.group.id] = offsets[data.group.id] or 0
-
-				local pos = tmp_vec3 + Vector3(0, 0, offsets[data.group.id])
-
-				text = text .. data.group_type
-				text = text .. " weight:" .. string.format("%.3f", data.wght)
-				text = text .. " snubb:" .. string.format("%.3f", data.cat_weight)
-				text = text .. " dis weight:" .. string.format("%.3f", data.dis_weight)
-				text = text .. " distance:" .. string.format("%.3f", (data.group.distance or 0) / 100)
-
-				self._AI_draw_data.brush_misc:set_font(Idstring("fonts/font_medium"), 16)
-				self._AI_draw_data.brush_misc:center_text(pos, text)
-
-				offsets[data.group.id] = offsets[data.group.id] + 30
-			end
-		end
-	end
-end
-
 function GroupAIStateBesiege:on_hostage_fleeing(unit)
 	self._hostage_fleeing = unit
 end
@@ -2523,17 +2514,13 @@ function GroupAIStateBesiege:on_simulation_started()
 	end
 end
 
-function GroupAIStateBesiege:on_enemy_weapons_hot(is_delayed_callback)
-	if not self._ai_enabled then
-		return
-	end
-
-	if not self._enemy_weapons_hot then
+function GroupAIStateBesiege:on_enemy_weapons_hot(...)
+	if not self._ai_enabled and not self._enemy_weapons_hot then
 		self._task_data.assault.disabled = nil
 		self._task_data.assault.next_dispatch_t = self._t
 	end
 
-	GroupAIStateBesiege.super.on_enemy_weapons_hot(self, is_delayed_callback)
+	GroupAIStateBesiege.super.on_enemy_weapons_hot(self, ...)
 end
 
 function GroupAIStateBesiege:is_detection_persistent()
@@ -2979,7 +2966,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 			coarse_path = {
 				{
 					objective_area.pos_nav_seg,
-					mvector3.copy(current_objective.area.pos)
+					mvec3_copy(current_objective.area.pos)
 				}
 			}
 		}
@@ -3100,7 +3087,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 				if charge then
 					for c_key, c_data in pairs(assault_area.criminal.units) do
 						if not self._criminals[c_key].is_deployable then
-							detonate_pos = mvector3.copy(c_data.unit:movement():m_pos())
+							detonate_pos = mvec3_copy(c_data.unit:movement():m_pos())
 
 							break
 						end
@@ -3173,7 +3160,7 @@ function GroupAIStateBesiege:_set_assault_objective_to_group(group, phase)
 				coarse_path = {
 					{
 						retreat_area.pos_nav_seg,
-						mvector3.copy(retreat_area.pos)
+						mvec3_copy(retreat_area.pos)
 					}
 				}
 			}
@@ -3345,7 +3332,7 @@ function GroupAIStateBesiege._get_closest_group_unit_to_pos(pos, units)
 	local closest_dis_sq, closest_u_key, closest_u_data
 
 	for u_key, u_data in pairs(units) do
-		local my_dis = mvector3.distance_sq(pos, u_data.m_pos)
+		local my_dis = mvec3_dist_sq(pos, u_data.m_pos)
 
 		if not closest_dis_sq or my_dis < closest_dis_sq then
 			closest_dis_sq = my_dis
@@ -3380,7 +3367,7 @@ function GroupAIStateBesiege:_chk_group_use_smoke_grenade(group, task_data, deto
 								detonate_pos = door:script_data().element:nav_link_end_pos()
 							end
 
-							shooter_pos = mvector3.copy(u_data.m_pos)
+							shooter_pos = mvec3_copy(u_data.m_pos)
 							shooter_u_data = u_data
 
 							break
@@ -3426,7 +3413,7 @@ function GroupAIStateBesiege:_chk_group_use_flash_grenade(group, task_data, deto
 								detonate_pos = door:script_data().element:nav_link_end_pos()
 							end
 
-							shooter_pos = mvector3.copy(u_data.m_pos)
+							shooter_pos = mvec3_copy(u_data.m_pos)
 							shooter_u_data = u_data
 
 							break

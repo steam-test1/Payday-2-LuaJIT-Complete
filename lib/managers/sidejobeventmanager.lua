@@ -5,6 +5,8 @@ SideJobEventManager.save_table_name = "side_job_event"
 SideJobEventManager.category = "side_job_event"
 SideJobEventManager.category_id = "side_job_event"
 
+local json = require("lib/utils/accelbyte/json")
+
 function SideJobEventManager:init()
 	self._tweak_data = tweak_data.event_jobs
 
@@ -34,8 +36,6 @@ function SideJobEventManager:_setup()
 		self:_fetch_community_challenges()
 	end
 end
-
-local json = require("lib/utils/accelbyte/json")
 
 function SideJobEventManager:_fetch_community_challenges()
 	self._fetched_event_data = {}

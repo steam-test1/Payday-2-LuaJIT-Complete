@@ -4919,7 +4919,11 @@ function PlayerManager:can_pickup_equipment(name)
 	return true
 end
 
-function PlayerManager:remove_special(name)
+function PlayerManager:remove_special(name, amount)
+	amount = amount or 1
+
+	Application:debug("[PlayerManager:remove_special]", name, amount)
+
 	local special_equipment = self._equipment.specials[name]
 
 	if not special_equipment then
@@ -4929,7 +4933,7 @@ function PlayerManager:remove_special(name)
 	local special_amount = special_equipment.amount and Application:digest_value(special_equipment.amount, false)
 
 	if special_amount and special_amount ~= -1 then
-		special_amount = math.max(0, special_amount - 1)
+		special_amount = math.max(0, special_amount - amount)
 
 		if special_equipment.is_cable_tie then
 			managers.hud:set_cable_ties_amount(HUDManager.PLAYER_PANEL, special_amount)

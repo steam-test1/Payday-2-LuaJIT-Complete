@@ -778,12 +778,6 @@ end
 
 function Setup:exec(context)
 	if managers.network then
-		if IS_PS4 then
-			PSN:set_matchmaking_callback("session_destroyed", function()
-				return
-			end)
-		end
-
 		print("SETTING BLACK LOADING SCREEN")
 
 		self._black_loading_screen = true

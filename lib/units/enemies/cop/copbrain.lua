@@ -182,6 +182,10 @@ function CopBrain:set_spawn_entry(spawn_entry, tactics_map)
 	self._logic_data.rank = spawn_entry.rank
 end
 
+function CopBrain:set_spawned_in_phase(spawned_in_phase)
+	self._logic_data.spawned_in_phase = spawned_in_phase
+end
+
 function CopBrain:set_tactic(new_tactic_info)
 	local old_tactic = self._logic_data.tactic
 
@@ -361,13 +365,14 @@ function CopBrain:is_available_for_assignment(objective)
 end
 
 function CopBrain:_reset_logic_data()
-	local base_ext = self._unit:base()
-	local mov_ext = self._unit:movement()
+	local unit = self._unit
+	local base_ext = unit:base()
+	local mov_ext = unit:movement()
 	local char_tweak = base_ext:char_tweak()
 	local groupai_state = managers.groupai:state()
 
 	self._logic_data = {
-		unit = self._unit,
+		unit = unit,
 		brain = self,
 		active_searches = {},
 		detected_attention_objects = {},
@@ -375,7 +380,7 @@ function CopBrain:_reset_logic_data()
 		pos_rsrv_id = mov_ext:pos_rsrv_id(),
 		m_pos = mov_ext:m_pos(),
 		char_tweak = char_tweak,
-		key = self._unit:key(),
+		key = unit:key(),
 		SO_access = self._SO_access,
 		SO_access_str = char_tweak.access,
 		attention_handler = self._attention_handler,
@@ -387,12 +392,15 @@ function CopBrain:_reset_logic_data()
 	}
 end
 
+function CopBrain:logic_data()
+	return self._logic_data
+end
+
 function CopBrain:set_init_logic(name, enter_params)
 	local logic = self._logics[name]
 	local l_data = self._logic_data
 
 	l_data.t = self._timer:time()
-	l_data.dt = self._timer:delta_time()
 	l_data.name = name
 	l_data.logic = logic
 	self._current_logic = logic
@@ -406,7 +414,6 @@ function CopBrain:set_logic(name, enter_params)
 	local l_data = self._logic_data
 
 	l_data.t = self._timer:time()
-	l_data.dt = self._timer:delta_time()
 
 	self._current_logic.exit(l_data, name, enter_params)
 
@@ -776,8 +783,10 @@ function CopBrain:is_important()
 end
 
 function CopBrain:on_reload()
-	self._logic_data.char_tweak = tweak_data.character[self._unit:base()._tweak_table]
-	self._logics = self._logic_variants[self._unit:base()._tweak_table] or self._logic_variants[self._default_logic_variant]
+	local tweak_name = self._unit:base()._tweak_table
+
+	self._logic_data.char_tweak = tweak_data.character[tweak_name]
+	self._logics = self._logic_variants[tweak_name] or self._logic_variants[self._default_logic_variant]
 	self._current_logic = self._logics[self._current_logic_name]
 end
 
@@ -1038,6 +1047,10 @@ function CopBrain:on_suppressed(state)
 	if self._current_logic.on_suppressed_state then
 		self._current_logic.on_suppressed_state(self._logic_data)
 	end
+end
+
+function CopBrain:is_suppressed()
+	return self._logic_data.is_suppressed
 end
 
 function CopBrain:current_attention_object()

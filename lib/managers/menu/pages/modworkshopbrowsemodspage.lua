@@ -91,7 +91,7 @@ function ModWorkshopBrowseModsPage:search_mods(keep_page)
 		page = self._page,
 		limit = self.MODS_LIMIT,
 		sort = self._sort_order,
-		query = self._searchbox.text:text(),
+		query = self._query,
 		category_id = tonumber(self._category),
 		tags = self._chosen_tags,
 		blocked_tags = blocked_tags,

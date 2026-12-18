@@ -92,9 +92,10 @@ function PlayerMovement:init(unit)
 
 	if managers.player:has_category_upgrade("player", "morale_boost") or managers.player:has_category_upgrade("cooldown", "long_dis_revive") then
 		local data = managers.player:upgrade_value("cooldown", "long_dis_revive", nil)
+		local range = tweak_data.upgrades.morale_boost_range
 
 		self._rally_skill_data = {
-			range_sq = 810000,
+			range_sq = range * range,
 			morale_boost_delay_t = managers.player:has_category_upgrade("player", "morale_boost") and 0 or nil,
 			long_dis_revive = managers.player:has_category_upgrade("cooldown", "long_dis_revive"),
 			revive_chance = data and type(data) ~= "number" and data[1] or 0,

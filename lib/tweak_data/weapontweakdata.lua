@@ -289,6 +289,7 @@ function WeaponTweakData:init(tweak_data)
 	self:_init_data_speen_crew()
 	self:_init_data_flun_crew()
 	self:_init_data_bleckert_crew()
+	self:_init_data_perry_crew()
 	self:_init_ranc_heavy_machine_gun()
 	self:_precalculate_values()
 end
@@ -5761,6 +5762,24 @@ function WeaponTweakData:_init_data_bleckert_crew()
 	self.bleckert_crew.spread = 3
 end
 
+function WeaponTweakData:_init_data_perry_crew()
+	self.perry_crew.categories = clone(self.perry.categories)
+	self.perry_crew.sounds.prefix = "perry_npc"
+	self.perry_crew.use_data.selection_index = SELECTION.PRIMARY
+	self.perry_crew.DAMAGE = 15
+	self.perry_crew.muzzleflash = "effects/payday2/particles/weapons/big_762_auto"
+	self.perry_crew.shell_ejection = "effects/payday2/particles/weapons/shells/shell_sniper"
+	self.perry_crew.CLIP_AMMO_MAX = 5
+	self.perry_crew.NR_CLIPS_MAX = 6
+	self.perry_crew.pull_magazine_during_reload = "rifle"
+	self.perry_crew.auto.fire_rate = 20
+	self.perry_crew.hold = "rifle"
+	self.perry_crew.reload = "bullpup"
+	self.perry_crew.alert_size = 5000
+	self.perry_crew.suppression = 1
+	self.perry_crew.FIRE_MODE = "single"
+end
+
 function WeaponTweakData:_init_data_player_weapons(tweak_data)
 	local autohit_rifle_default, autohit_pistol_default, autohit_shotgun_default, autohit_lmg_default, autohit_snp_default, autohit_smg_default, autohit_minigun_default, aim_assist_rifle_default, aim_assist_pistol_default, aim_assist_shotgun_default, aim_assist_lmg_default, aim_assist_snp_default, aim_assist_smg_default, aim_assist_minigun_default
 
@@ -6715,6 +6734,7 @@ function WeaponTweakData:_init_new_weapons(weapon_data)
 	self:_init_dart(weapon_data)
 	self:_init_flun(weapon_data)
 	self:_init_bleckert(weapon_data)
+	self:_init_perry(weapon_data)
 end
 
 function WeaponTweakData:_init_new_m4(weapon_data)
@@ -29617,6 +29637,117 @@ function WeaponTweakData:_init_bleckert(weapon_data)
 	}
 end
 
+function WeaponTweakData:_init_perry(weapon_data)
+	self.perry = {}
+	self.perry.categories = {
+		"snp"
+	}
+	self.perry.upgrade_blocks = {
+		weapon = {
+			"clip_ammo_increase"
+		}
+	}
+	self.perry.has_description = true
+	self.perry.damage_melee = weapon_data.damage_melee_default
+	self.perry.damage_melee_effect_mul = weapon_data.damage_melee_effect_multiplier_default
+	self.perry.sounds = {}
+	self.perry.sounds.fire = "perry_fire"
+	self.perry.sounds.dryfire = "primary_dryfire"
+	self.perry.sounds.enter_steelsight = "lmg_steelsight_enter"
+	self.perry.sounds.leave_steelsight = "lmg_steelsight_exit"
+	self.perry.timers = {}
+	self.perry.timers.reload_not_empty = 3.349
+	self.perry.timers.reload_empty = 4.49
+	self.perry.timers.unequip = 0.45
+	self.perry.timers.equip = 0.75
+	self.perry.name_id = "bm_w_perry"
+	self.perry.desc_id = "bm_w_perry_desc"
+	self.perry.description_id = "des_perry"
+	self.perry.texture_bundle_folder = "xm26"
+	self.perry.global_value = "xm26"
+	self.perry.muzzleflash = "effects/payday2/particles/weapons/big_762_auto_fps"
+	self.perry.shell_ejection = "effects/payday2/particles/weapons/shells/shell_sniper"
+	self.perry.use_data = {}
+	self.perry.use_data.selection_index = SELECTION.PRIMARY
+	self.perry.use_data.align_place = "right_hand"
+	self.perry.DAMAGE = 1
+	self.perry.damage_falloff = FALLOFF_TEMPLATE.SNIPER_FALL_HIGH
+	self.perry.CLIP_AMMO_MAX = 5
+	self.perry.NR_CLIPS_MAX = 6
+	self.perry.AMMO_MAX = self.perry.CLIP_AMMO_MAX * self.perry.NR_CLIPS_MAX
+	self.perry.AMMO_PICKUP = {
+		0.7,
+		1
+	}
+	self.perry.FIRE_MODE = "single"
+	self.perry.fire_mode_data = {}
+	self.perry.fire_mode_data.fire_rate = 1
+	self.perry.CAN_TOGGLE_FIREMODE = false
+	self.perry.single = {}
+	self.perry.single.fire_rate = 20
+	self.perry.spread = {}
+	self.perry.spread.standing = self.new_m4.spread.standing
+	self.perry.spread.crouching = self.new_m4.spread.crouching
+	self.perry.spread.steelsight = self.new_m4.spread.steelsight
+	self.perry.spread.moving_standing = self.new_m4.spread.moving_standing
+	self.perry.spread.moving_crouching = self.new_m4.spread.moving_crouching
+	self.perry.spread.moving_steelsight = self.new_m4.spread.moving_steelsight
+	self.perry.kick = {}
+	self.perry.kick.standing = {
+		3,
+		4.8,
+		-0.3,
+		0.3
+	}
+	self.perry.kick.crouching = self.perry.kick.standing
+	self.perry.kick.steelsight = self.perry.kick.standing
+	self.perry.crosshair = {}
+	self.perry.crosshair.standing = {}
+	self.perry.crosshair.crouching = {}
+	self.perry.crosshair.steelsight = {}
+	self.perry.crosshair.standing.offset = 1.14
+	self.perry.crosshair.standing.moving_offset = 1.8
+	self.perry.crosshair.standing.kick_offset = 1.6
+	self.perry.crosshair.crouching.offset = 1.1
+	self.perry.crosshair.crouching.moving_offset = 1.6
+	self.perry.crosshair.crouching.kick_offset = 1.4
+	self.perry.crosshair.steelsight.hidden = true
+	self.perry.crosshair.steelsight.offset = 1
+	self.perry.crosshair.steelsight.moving_offset = 1
+	self.perry.crosshair.steelsight.kick_offset = 1.14
+	self.perry.shake = {}
+	self.perry.shake.fire_multiplier = 3.5
+	self.perry.shake.fire_steelsight_multiplier = -3.5
+	self.perry.autohit = weapon_data.autohit_snp_default
+	self.perry.aim_assist = weapon_data.aim_assist_snp_default
+	self.perry.weapon_hold = "perry"
+	self.perry.animations = {}
+	self.perry.animations.equip_id = "equip_perry"
+	self.perry.animations.recoil_steelsight = true
+	self.perry.can_shoot_through_enemy = true
+	self.perry.can_shoot_through_shield = true
+	self.perry.can_shoot_through_wall = true
+	self.perry.panic_suppression_chance = 0.2
+	self.perry.stats = {
+		alert_size = 7,
+		concealment = 6,
+		damage = 120,
+		extra_ammo = 51,
+		recoil = 4,
+		reload = 11,
+		spread = 24,
+		spread_moving = 24,
+		suppression = 5,
+		total_ammo_mod = 21,
+		value = 9,
+		zoom = 1
+	}
+	self.perry.armor_piercing_chance = 1
+	self.perry.stats_modifiers = {
+		damage = 4
+	}
+end
+
 function WeaponTweakData:_create_table_structure()
 	self.c45_npc = {
 		usage = "is_pistol",
@@ -31266,6 +31397,13 @@ function WeaponTweakData:_create_table_structure()
 	}
 	self.bleckert_crew = {
 		usage = "is_shotgun_pump",
+		sounds = {},
+		use_data = {},
+		auto = {}
+	}
+	self.perry_crew = {
+		anim_usage = "is_rifle",
+		usage = "is_sniper",
 		sounds = {},
 		use_data = {},
 		auto = {}

@@ -628,7 +628,11 @@ function UnitNetworkHandler:from_server_damage_incapacitated(subject_unit, sende
 		return
 	end
 
-	subject_unit:character_damage():sync_damage_incapacitated()
+	local char_dmg_ext = subject_unit:character_damage()
+
+	if char_dmg_ext.sync_damage_incapacitated then
+		char_dmg_ext:sync_damage_incapacitated()
+	end
 end
 
 function UnitNetworkHandler:from_server_damage_bleeding(subject_unit)
@@ -636,7 +640,11 @@ function UnitNetworkHandler:from_server_damage_bleeding(subject_unit)
 		return
 	end
 
-	subject_unit:character_damage():sync_damage_bleeding()
+	local char_dmg_ext = subject_unit:character_damage()
+
+	if char_dmg_ext.sync_damage_bleeding then
+		char_dmg_ext:sync_damage_bleeding()
+	end
 end
 
 function UnitNetworkHandler:from_server_damage_tase(subject_unit)
@@ -644,7 +652,11 @@ function UnitNetworkHandler:from_server_damage_tase(subject_unit)
 		return
 	end
 
-	subject_unit:character_damage():sync_damage_tase()
+	local char_dmg_ext = subject_unit:character_damage()
+
+	if char_dmg_ext.sync_damage_tase then
+		char_dmg_ext:sync_damage_tase()
+	end
 end
 
 function UnitNetworkHandler:from_server_unit_recovered(subject_unit)
@@ -652,7 +664,11 @@ function UnitNetworkHandler:from_server_unit_recovered(subject_unit)
 		return
 	end
 
-	subject_unit:character_damage():sync_unit_recovered()
+	local char_dmg_ext = subject_unit:character_damage()
+
+	if char_dmg_ext.sync_unit_recovered then
+		char_dmg_ext:sync_unit_recovered()
+	end
 end
 
 function UnitNetworkHandler:shot_blank(shooting_unit, impact, sub_id, sender)
@@ -660,7 +676,11 @@ function UnitNetworkHandler:shot_blank(shooting_unit, impact, sub_id, sender)
 		return
 	end
 
-	shooting_unit:movement():sync_shot_blank(impact, sub_id)
+	local mov_ext = shooting_unit:movement()
+
+	if mov_ext and mov_ext.sync_shot_blank then
+		mov_ext:sync_shot_blank(impact, sub_id)
+	end
 end
 
 function UnitNetworkHandler:sync_start_auto_fire_sound(shooting_unit, sub_id, sender)
@@ -668,7 +688,11 @@ function UnitNetworkHandler:sync_start_auto_fire_sound(shooting_unit, sub_id, se
 		return
 	end
 
-	shooting_unit:movement():sync_start_auto_fire_sound(sub_id)
+	local mov_ext = shooting_unit:movement()
+
+	if mov_ext and mov_ext.sync_start_auto_fire_sound then
+		mov_ext:sync_start_auto_fire_sound(sub_id)
+	end
 end
 
 function UnitNetworkHandler:sync_stop_auto_fire_sound(shooting_unit, sub_id, sender)
@@ -676,7 +700,11 @@ function UnitNetworkHandler:sync_stop_auto_fire_sound(shooting_unit, sub_id, sen
 		return
 	end
 
-	shooting_unit:movement():sync_stop_auto_fire_sound(sub_id)
+	local mov_ext = shooting_unit:movement()
+
+	if mov_ext and mov_ext.sync_stop_auto_fire_sound then
+		mov_ext:sync_stop_auto_fire_sound(sub_id)
+	end
 end
 
 function UnitNetworkHandler:shot_blank_reliable(shooting_unit, impact, sub_id, sender)
@@ -684,7 +712,11 @@ function UnitNetworkHandler:shot_blank_reliable(shooting_unit, impact, sub_id, s
 		return
 	end
 
-	shooting_unit:movement():sync_shot_blank(impact, sub_id)
+	local mov_ext = shooting_unit:movement()
+
+	if mov_ext and mov_ext.sync_shot_blank then
+		mov_ext:sync_shot_blank(impact, sub_id)
+	end
 end
 
 function UnitNetworkHandler:reload_weapon(unit, empty_reload, reload_speed_multiplier, sender)
@@ -692,7 +724,11 @@ function UnitNetworkHandler:reload_weapon(unit, empty_reload, reload_speed_multi
 		return
 	end
 
-	unit:movement():sync_reload_weapon(empty_reload, reload_speed_multiplier)
+	local mov_ext = unit:movement()
+
+	if mov_ext and mov_ext.sync_reload_weapon then
+		mov_ext:sync_reload_weapon(empty_reload, reload_speed_multiplier)
+	end
 end
 
 function UnitNetworkHandler:reload_weapon_cop(unit, sender)
@@ -700,12 +736,12 @@ function UnitNetworkHandler:reload_weapon_cop(unit, sender)
 		return
 	end
 
-	local inventory = alive(unit) and unit:inventory()
-	local weapon = inventory and inventory:equipped_unit()
-	local weapon_base = weapon and weapon:base()
-	local ammo_base = weapon_base and weapon_base:ammo_base()
+	local inv_ext = unit:inventory()
+	local weapon = inv_ext and inv_ext:equipped_unit()
+	local weapon_base = alive(weapon) and weapon:base()
+	local ammo_base = weapon_base and weapon_base.ammo_base and weapon_base:ammo_base()
 
-	if ammo_base then
+	if ammo_base and ammo_base.set_ammo_remaining_in_clip then
 		ammo_base:set_ammo_remaining_in_clip(0)
 	end
 end
@@ -715,7 +751,11 @@ function UnitNetworkHandler:reload_weapon_interupt(unit, sender)
 		return
 	end
 
-	unit:movement():sync_reload_weapon_interupt()
+	local mov_ext = unit:movement()
+
+	if mov_ext and mov_ext.sync_reload_weapon_interupt then
+		mov_ext:sync_reload_weapon_interupt()
+	end
 end
 
 function UnitNetworkHandler:run_mission_element(id, unit, orientation_element_index, id_from)
@@ -1088,20 +1128,14 @@ function UnitNetworkHandler:sync_teammate_progress(type_index, enabled, tweak_da
 end
 
 function UnitNetworkHandler:action_aim_state(unit, state, sender_rpc)
-	if not self._verify_gamestate(self._gamestate_filter.any_ingame) or not self._verify_character(unit) or not self._verify_sender(sender_rpc) then
+	if not self._verify_gamestate(self._gamestate_filter.any_ingame) or not self._verify_character_and_sender(unit, sender_rpc) then
 		return
 	end
 
-	if state then
-		local shoot_action = {
-			block_type = "action",
-			body_part = 3,
-			type = "shoot"
-		}
+	local mov_ext = unit:movement()
 
-		unit:movement():action_request(shoot_action)
-	else
-		unit:movement():sync_action_aim_end()
+	if mov_ext and mov_ext.sync_action_aim_state then
+		mov_ext:sync_action_aim_state(state)
 	end
 end
 

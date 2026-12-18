@@ -115,15 +115,21 @@ function CriminalsManager:get_any_unit()
 end
 
 function CriminalsManager:get_valid_player_spawn_pos_rot(peer_id)
-	local server_unit = managers.network:session():local_peer():unit()
+	local local_peer = managers.network:get_local_peer_safe()
+	local server_unit = local_peer and local_peer:unit()
+	local res = alive(server_unit) and self:_get_unit_pos_rot(server_unit)
 
-	if alive(server_unit) then
-		return self:_get_unit_pos_rot(server_unit, true)
+	if res then
+		return res
 	end
 
-	for u_key, u_data in pairs(managers.groupai:state():all_player_criminals()) do
-		if u_data and alive(u_data.unit) then
-			return self:_get_unit_pos_rot(u_data.unit, true)
+	local groupai_state = managers.groupai:state()
+
+	for u_key, u_data in pairs(groupai_state:all_player_criminals()) do
+		res = alive(u_data.unit) and self:_get_unit_pos_rot(u_data.unit)
+
+		if res then
+			return res
 		end
 	end
 
@@ -131,49 +137,53 @@ function CriminalsManager:get_valid_player_spawn_pos_rot(peer_id)
 		return self._last_valid_player_spawn_pos_rot
 	end
 
-	for u_key, u_data in pairs(managers.groupai:state():all_AI_criminals()) do
-		if u_data and alive(u_data.unit) then
-			return self:_get_unit_pos_rot(u_data.unit, false)
+	for u_key, u_data in pairs(groupai_state:all_AI_criminals()) do
+		res = alive(u_data.unit) and self:_get_unit_pos_rot(u_data.unit)
+
+		if res then
+			return self:_get_unit_pos_rot(u_data.unit)
 		end
 	end
 
 	return nil
 end
 
-function CriminalsManager:_get_unit_pos_rot(unit, check_zipline)
-	if check_zipline then
-		local zipline_unit = unit:movement():zipline_unit()
+function CriminalsManager:_get_unit_pos_rot(unit)
+	local mov_ext = unit:movement()
 
-		if zipline_unit then
+	if mov_ext and mov_ext.zipline_unit then
+		local zipline_unit = mov_ext:zipline_unit()
+
+		if alive(zipline_unit) then
+			mov_ext = nil
 			unit = zipline_unit
 		end
 	end
 
-	if unit:movement() then
-		local state = unit:movement():current_state_name()
+	if mov_ext and mov_ext.current_state_name then
+		local state = mov_ext:current_state_name()
 
 		if state == "jerry1" or state == "jerry2" then
 			return nil
 		end
 	end
 
-	if unit:in_slot(managers.slot:get_mask("players")) and not unit:base().is_husk_player then
-		local rot = unit:camera():rotation()
+	local camera_ext = unit:camera()
+	local pos = mov_ext and mvector3.copy(mov_ext:m_pos()) or unit:position()
+	local rot = camera_ext and camera_ext:rotation() or unit:rotation()
 
-		return {
-			unit:position(),
-			Rotation(rot:yaw())
-		}
-	else
-		return {
-			unit:position(),
-			Rotation(unit:rotation():yaw())
-		}
-	end
+	rot = Rotation(rot:yaw(), 0, 0)
+
+	return {
+		pos,
+		rot
+	}
 end
 
 function CriminalsManager:on_last_valid_player_spawn_point_updated(unit)
-	self._last_valid_player_spawn_pos_rot = self:_get_unit_pos_rot(unit, true)
+	local res = self:_get_unit_pos_rot(unit)
+
+	self._last_valid_player_spawn_pos_rot = res or self._last_valid_player_spawn_pos_rot
 end
 
 function CriminalsManager:_remove(id)
@@ -765,7 +775,8 @@ function CriminalsManager.character_mesh_damage_clbk(character_unit, damage_info
 	mvector3.set_zero(vel)
 
 	local normal = math.UP
-	local pos = mvector3.copy(damage_info.col_ray and damage_info.col_ray.position or pos)
+
+	pos = mvector3.copy(damage_info.col_ray and damage_info.col_ray.position or pos)
 
 	char_mesh:damage():run_sequence("on_damage_taken", damage_info.result.variant, damage_info.attacker_unit, nil, normal, pos, rot, 0, vel, nil)
 end

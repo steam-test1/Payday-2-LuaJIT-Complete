@@ -5228,12 +5228,6 @@ function GuiTweakData:init(tweak_data)
 		url = "https://pd2.link/XM25Merch"
 	})
 	table.insert(self.new_heists, {
-		epic_url = "https://pd2.link/XM25TeddyMoo",
-		name_id = "menu_nh_xm25_02",
-		texture_path = "guis/dlcs/xm25/textures/pd2/new_heists/xm25_02",
-		url = "https://pd2.link/XM25TeddyMoo"
-	})
-	table.insert(self.new_heists, {
 		epic_url = "https://t.paydaythegame.com/c/wcxnzh",
 		name_id = "menu_nh_pda10_04",
 		texture_path = "guis/dlcs/pda10/textures/pd2/new_heists/pda10_04",

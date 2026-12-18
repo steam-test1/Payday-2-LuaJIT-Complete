@@ -85,6 +85,21 @@ function CrimeNetManager:get_last_played_job(job_id)
 		return last_played_date
 	end
 
+	if tweak_data.narrative:has_variation_wrapper(job_id) then
+		local job_data = tweak_data.narrative:job_data(job_id)
+		local last_played_date
+
+		for _, job in ipairs(job_data.variation_wrapper) do
+			self._global.broker.stats[job.id] = self._global.broker.stats[job.id] or {}
+
+			if self._global.broker.stats[job.id].last_played_date and (not last_played_date or last_played_date < self._global.broker.stats[job.id].last_played_date) then
+				last_played_date = self._global.broker.stats[job.id].last_played_date
+			end
+		end
+
+		return last_played_date
+	end
+
 	self._global.broker.stats[job_id] = self._global.broker.stats[job_id] or {}
 
 	return self._global.broker.stats[job_id].last_played_date
@@ -190,7 +205,8 @@ function CrimeNetManager:_get_jobs_by_jc()
 		local is_not_wrapped = not tweak_data.narrative.jobs[job_id].wrapped_to_job
 		local dlc = tweak_data.narrative:job_data(job_id).dlc
 		local is_not_dlc_or_got = not dlc or managers.dlc:is_dlc_unlocked(dlc)
-		local pass_all_tests = is_cooldown_ok and is_not_wrapped and is_not_dlc_or_got
+		local is_not_variation_wrapper = tweak_data.narrative.jobs[job_id].job_wrapper or not tweak_data.narrative.jobs[job_id].variation_wrapper
+		local pass_all_tests = is_cooldown_ok and is_not_wrapped and is_not_dlc_or_got and is_not_variation_wrapper
 
 		pass_all_tests = pass_all_tests and not tweak_data.narrative:is_job_locked(job_id)
 
@@ -460,10 +476,6 @@ function CrimeNetManager:start_no_servers()
 end
 
 function CrimeNetManager:start(skip_servers)
-	if not skip_servers and IS_XB1 then
-		XboxLive:refresh_friends_list()
-	end
-
 	self:_setup()
 
 	self._active_jobs = {}
@@ -540,318 +552,11 @@ function CrimeNetManager:preset(id)
 	return presets[id]
 end
 
-function CrimeNetManager:find_online_games(friends_only)
-	self:_find_online_games(friends_only)
-end
-
 function CrimeNetManager:_crimenet_gui()
 	return managers.menu_component._crimenet_gui
 end
 
-local is_win32 = IS_PC
-local is_xb1 = IS_XB1
-local is_ps4 = IS_PS4
-local is_steam = IS_STEAM
-local is_epic = IS_EPIC
-
-function CrimeNetManager:_find_online_games(friends_only)
-	if is_win32 then
-		self:_find_online_games_win32(friends_only)
-	elseif is_ps4 then
-		self:_find_online_games_ps4(friends_only)
-	elseif is_xb1 then
-		self:_find_online_games_xb1(friends_only)
-	else
-		Application:error("[CrimeNetManager] Unknown gaming platform trying to access Crime.net!")
-	end
-end
-
-function CrimeNetManager:_find_online_games_xb1(friends_only)
-	print("[CrimeNetManager:_find_online_games_xb1]")
-
-	if managers.network.matchmake:searching_lobbys() then
-		self._refresh_server_t = Application:time() + 5
-
-		return
-	end
-
-	local function f(info)
-		managers.network.matchmake:search_lobby_done()
-
-		local room_list = info.room_list
-		local attribute_list = info.attribute_list
-		local dead_list = {}
-
-		for id, _ in pairs(self._active_server_jobs) do
-			dead_list[id] = true
-		end
-
-		for i, room in ipairs(room_list) do
-			local name_str = tostring(room.owner_name)
-			local attributes_numbers = attribute_list[i].numbers
-			local host_name = name_str
-			local level_id = tweak_data.levels:get_level_name_from_index(attributes_numbers[1] % 1000)
-			local name_id = level_id and tweak_data.levels[level_id] and tweak_data.levels[level_id].name_id
-			local level_name = name_id and managers.localization:text(name_id) or "LEVEL NAME ERROR"
-			local difficulty_id = attributes_numbers[2]
-			local difficulty = tweak_data:index_to_difficulty(difficulty_id)
-			local job_id = tweak_data.narrative:get_job_name_from_index(math.floor(attributes_numbers[1] / 1000))
-			local state_string_id = tweak_data:index_to_server_state(attributes_numbers[4])
-			local state_name = state_string_id and managers.localization:text("menu_lobby_server_state_" .. state_string_id) or "UNKNOWN"
-			local state = attributes_numbers[4]
-			local num_plrs = attributes_numbers[5]
-			local mutators_data = attribute_list[i].mutators
-			local mutators = managers.mutators:matchmake_unpack_string(mutators_data)
-
-			if next(mutators) == nil then
-				mutators = false
-			end
-
-			local is_crime_spree = attributes_numbers[9] and attributes_numbers[9] >= 0
-			local crime_spree = attributes_numbers[9]
-			local crime_spree_mission = tweak_data.crime_spree:get_index_from_id(attributes_numbers[10])
-
-			if not is_crime_spree then
-				crime_spree_mission = nil
-			end
-
-			local is_friend = XboxLive:is_friend(room.xuid)
-			local is_ok = (not friends_only or is_friend) and managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers)
-
-			if is_ok then
-				dead_list[room.room_id] = nil
-			end
-
-			if name_id and is_ok then
-				if not self._active_server_jobs[room.room_id] then
-					if table.size(self._active_jobs) + table.size(self._active_server_jobs) < tweak_data.gui.crime_net.job_vars.total_active_jobs then
-						self._active_server_jobs[room.room_id] = {
-							added = false,
-							alive_time = 0
-						}
-
-						managers.menu_component:add_crimenet_server_job({
-							room_id = room.room_id,
-							info = room.info,
-							id = room.room_id,
-							level_id = level_id,
-							difficulty = difficulty,
-							difficulty_id = difficulty_id,
-							num_plrs = num_plrs,
-							host_name = host_name,
-							state_name = state_name,
-							state = state,
-							level_name = level_name,
-							mutators = mutators,
-							is_crime_spree = is_crime_spree,
-							crime_spree = crime_spree,
-							crime_spree_mission = crime_spree_mission,
-							job_id = job_id,
-							is_friend = is_friend
-						})
-					end
-				else
-					managers.menu_component:update_crimenet_server_job({
-						room_id = room.room_id,
-						info = room.info,
-						id = room.room_id,
-						level_id = level_id,
-						difficulty = difficulty,
-						difficulty_id = difficulty_id,
-						num_plrs = num_plrs,
-						host_name = host_name,
-						state_name = state_name,
-						state = state,
-						level_name = level_name,
-						mutators = mutators,
-						is_crime_spree = is_crime_spree,
-						crime_spree = crime_spree,
-						crime_spree_mission = crime_spree_mission,
-						job_id = job_id,
-						is_friend = is_friend
-					})
-				end
-			end
-		end
-
-		for id, _ in pairs(dead_list) do
-			self._active_server_jobs[id] = nil
-
-			managers.menu_component:remove_crimenet_gui_job(id)
-		end
-	end
-
-	managers.network.matchmake:register_callback("search_lobby", f)
-	managers.network.matchmake:search_lobby(friends_only)
-end
-
-function CrimeNetManager:_find_online_games_ps4(friends_only)
-	local function f(info_list)
-		managers.network.matchmake:search_lobby_done()
-
-		local friend_names = managers.network.friends:get_names_friends_list()
-
-		for _, info in ipairs(info_list) do
-			local room_list = info.room_list
-			local attribute_list = info.attribute_list
-
-			for i, room in ipairs(room_list) do
-				local name_str = tostring(room.owner_id)
-				local friend_str = room.friend_id and tostring(room.friend_id)
-				local attributes_numbers = managers.network.matchmake:_psn2payday(info.attribute_list[i].numbers)
-
-				if managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers) then
-					local host_name = name_str
-					local level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs = self:_server_properties(attributes_numbers)
-					local mutators_data = attribute_list[i].strings[1]
-					local mutators = managers.mutators:matchmake_unpack_string(mutators_data)
-
-					if next(mutators) == nil then
-						mutators = false
-					end
-
-					local is_crime_spree = attributes_numbers[9] and attributes_numbers[9] >= 0
-					local crime_spree = attributes_numbers[9]
-					local crime_spree_mission = attributes_numbers[10]
-
-					if not is_crime_spree then
-						crime_spree_mission = nil
-					end
-
-					local is_friend = friend_names[host_name] and true or false
-
-					if name_id and not self._active_server_jobs[name_str] and table.size(self._active_jobs) + table.size(self._active_server_jobs) < tweak_data.gui.crime_net.job_vars.total_active_jobs then
-						self._active_server_jobs[name_str] = {
-							added = false,
-							alive_time = 0,
-							room_id = room.room_id
-						}
-
-						managers.menu_component:add_crimenet_server_job({
-							room_id = room.room_id,
-							id = name_str,
-							level_id = level_id,
-							difficulty = difficulty,
-							difficulty_id = difficulty_id,
-							num_plrs = num_plrs,
-							host_name = host_name,
-							state_name = state_name,
-							state = state,
-							level_name = level_name,
-							mutators = mutators,
-							is_crime_spree = is_crime_spree,
-							crime_spree = crime_spree,
-							crime_spree_mission = crime_spree_mission,
-							job_id = job_id,
-							is_friend = is_friend
-						})
-					end
-				end
-			end
-		end
-	end
-
-	if #PSN:get_world_list() == 0 then
-		return
-	end
-
-	local function done_verify_func()
-		managers.network.matchmake:register_callback("search_lobby", f)
-		managers.network.matchmake:start_search_lobbys(friends_only)
-	end
-
-	local dead_list = {}
-	local rooms_original = {}
-
-	for id, data in pairs(self._active_server_jobs) do
-		dead_list[id] = true
-
-		table.insert(rooms_original, data.room_id)
-	end
-
-	local rooms = {}
-
-	while #rooms_original > 0 and #rooms > 20 do
-		print("-----------GN: #rooms_original = ", #rooms_original)
-		table.insert(rooms, table.remove(rooms_original, math.random(#rooms_original)))
-	end
-
-	local function updated_session_attributes(active_info_list)
-		self._test_result = active_info_list
-
-		if active_info_list then
-			local friend_names = managers.network.friends:get_names_friends_list()
-
-			for _, info in ipairs(active_info_list) do
-				local room_list = info.room_list
-				local attribute_list = info.attribute_list
-
-				for i, room in ipairs(room_list) do
-					local name_str = tostring(room.owner_id)
-					local friend_str = room.friend_id and tostring(room.friend_id)
-					local attributes_numbers = attribute_list[i].numbers
-
-					if friends_only then
-						-- Nothing
-					end
-
-					local is_friend = friend_names[name_str] and true or false
-
-					if (not friends_only or is_friend) and managers.network.matchmake:is_server_ok(friends_only, room, attributes_numbers) then
-						dead_list[name_str] = nil
-
-						local host_name = name_str
-						local level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs = self:_server_properties(attributes_numbers)
-
-						if name_id and self._active_server_jobs[name_str] then
-							managers.menu_component:update_crimenet_server_job({
-								room_id = room.room_id,
-								id = name_str,
-								level_id = level_id,
-								difficulty = difficulty,
-								difficulty_id = difficulty_id,
-								num_plrs = num_plrs,
-								host_name = host_name,
-								state_name = state_name,
-								state = state,
-								level_name = level_name,
-								job_id = job_id,
-								is_friend = is_friend
-							})
-						end
-					end
-				end
-			end
-
-			for id, _ in pairs(dead_list) do
-				self._active_server_jobs[id] = nil
-
-				managers.menu_component:remove_crimenet_gui_job(id)
-			end
-		end
-
-		done_verify_func()
-	end
-
-	managers.network.matchmake:update_session_attributes(rooms, updated_session_attributes)
-end
-
-function CrimeNetManager:_server_properties(attributes_numbers)
-	local level_id = tweak_data.levels:get_level_name_from_index(attributes_numbers[1] % 1000)
-	local name_id = level_id and tweak_data.levels[level_id] and tweak_data.levels[level_id].name_id
-	local level_name = name_id and managers.localization:text(name_id) or "LEVEL NAME ERROR"
-	local difficulty_id = attributes_numbers[2]
-	local difficulty = tweak_data:index_to_difficulty(difficulty_id)
-	local job_id = tweak_data.narrative:get_job_name_from_index(math.floor(attributes_numbers[1] / 1000))
-	local state_string_id = tweak_data:index_to_server_state(attributes_numbers[4])
-	local state_name = state_string_id and managers.localization:text("menu_lobby_server_state_" .. state_string_id) or "UNKNOWN"
-	local state = attributes_numbers[4]
-	local num_plrs = attributes_numbers[8]
-
-	return level_id, name_id, level_name, difficulty_id, difficulty, job_id, state_string_id, state_name, state, num_plrs
-end
-
-function CrimeNetManager:_find_online_games_win32(friends_only)
+function CrimeNetManager:find_online_games(friends_only)
 	local function f(info)
 		managers.network.matchmake:search_lobby_done()
 
@@ -1496,7 +1201,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 
 		next_y = friends_text:bottom()
 
-		if managers.crimenet:no_servers() or is_xb1 then
+		if managers.crimenet:no_servers() then
 			next_y = host_text:bottom()
 
 			join_icon:hide()
@@ -1690,7 +1395,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 			last_text = job_plan_stealth_text
 		end
 
-		if managers.crimenet:no_servers() or is_xb1 then
+		if managers.crimenet:no_servers() then
 			kick_none_icon:hide()
 			kick_none_text:hide()
 			kick_vote_icon:hide()
@@ -1898,36 +1603,6 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 		end
 	end
 
-	if not no_servers and not is_xb1 then
-		-- Nothing
-	elseif not no_servers and is_xb1 then
-		local id = "menu_cn_smart_matchmaking"
-		local smart_matchmaking_button = self._panel:text({
-			blend_mode = "add",
-			layer = 40,
-			name = "smart_matchmaking_button",
-			text = managers.localization:to_upper_text(id, {
-				BTN_Y = managers.localization:btn_macro("menu_toggle_filters")
-			}),
-			font_size = tweak_data.menu.pd2_large_font_size,
-			font = tweak_data.menu.pd2_large_font,
-			color = tweak_data.screen_colors.button_stage_3
-		})
-
-		self:make_fine_text(smart_matchmaking_button)
-		smart_matchmaking_button:set_right(self._panel:w() - 10)
-		smart_matchmaking_button:set_top(10)
-
-		local blur_object = self._panel:bitmap({
-			name = "smart_matchmaking_button_blur",
-			render_template = "VertexColorTexturedBlur3D",
-			texture = "guis/textures/test_blur_df",
-			layer = smart_matchmaking_button:layer() - 1
-		})
-
-		blur_object:set_shape(smart_matchmaking_button:shape())
-	end
-
 	self._map_size_w = 2048
 	self._map_size_h = 1024
 
@@ -2098,7 +1773,7 @@ function CrimeNetGui:init(ws, fullscreeen_ws, node)
 	self:add_special_contracts(node:parameters().no_casino, no_servers)
 	managers.features:announce_feature("crimenet_welcome")
 
-	if is_win32 then
+	if IS_PC then
 		managers.features:announce_feature("thq_feature")
 
 		if not managers.dlc:is_dlc_unlocked("pd2_clan") and math.random() < 0.2 then
@@ -4143,12 +3818,7 @@ function CrimeNetGui:special_btn_pressed(button)
 
 	if not managers.network:session() and not Global.game_settings.single_player and button == Idstring("menu_toggle_filters") then
 		managers.menu_component:post_event("menu_enter")
-
-		if is_xb1 then
-			managers.menu:open_node("crimenet_contract_smart_matchmaking", {})
-		else
-			managers.menu:open_node("crimenet_filters", {})
-		end
+		managers.menu:open_node("crimenet_filters", {})
 
 		return true
 	end
@@ -4256,14 +3926,14 @@ function CrimeNetGui:check_job_pressed(x, y)
 				managers.menu:open_node(node, {
 					data
 				})
-			elseif is_steam then
+			elseif IS_STEAM then
 				local dlc_data = Global.dlc_manager.all_dlc_data[data.dlc]
 				local app_id = dlc_data and dlc_data.app_id
 
 				if app_id then
 					managers.network.account:overlay_activate("store", app_id)
 				end
-			elseif is_epic then
+			elseif IS_EPIC then
 				-- Nothing
 			end
 

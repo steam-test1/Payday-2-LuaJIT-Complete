@@ -226,17 +226,27 @@ function MenuGuiTabItem:init(index, title_id, page_item, gui, tab_x, tab_panel)
 	page_panel:set_size(tw + self.TEXT_PADDING_W, th + self.TEXT_PADDING_H)
 	page_text:set_size(page_panel:size())
 
-	local page_tab_bg = page_panel:bitmap({
+	self._page_tab_bg = page_panel:bitmap({
 		name = "PageTabBG",
 		texture = "guis/textures/pd2/shared_tab_box",
 		w = page_panel:w(),
 		h = page_panel:h(),
 		color = tweak_data.screen_colors.text
 	})
-
 	self._page_panel = page_panel
+	self._page_text = page_text
 
 	self:refresh()
+end
+
+function MenuGuiTabItem:set_text(text)
+	self._page_text:set_text(text)
+
+	local _, _, tw, th = self._page_text:text_rect()
+
+	self._page_panel:set_size(tw + self.TEXT_PADDING_W, th + self.TEXT_PADDING_H)
+	self._page_text:set_size(self._page_panel:size())
+	self._page_tab_bg:set_size(self._page_panel:size())
 end
 
 function MenuGuiTabItem:index()

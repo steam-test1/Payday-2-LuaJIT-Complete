@@ -226,6 +226,8 @@ function MenuManager:post_event(event)
 end
 
 function MenuManager:play_join_stinger_by_index(index)
+	self._sound_source:stop()
+
 	local sound_switch = string.format("infamy_stinger_%02d", index)
 
 	self._sound_source:set_switch("infamy_stinger", sound_switch)
@@ -2742,6 +2744,10 @@ function MenuCallbackHandler:choice_crimenet_team_ai(item)
 	Global.game_settings.team_ai_option = item:value()
 
 	self:_on_host_setting_updated()
+end
+
+function MenuCallbackHandler:change_contract_wrapper(item)
+	managers.menu_component:set_crimenet_contract_job_wrapper(item:value())
 end
 
 function MenuCallbackHandler:choice_crimenet_auto_kick(item)
@@ -6086,6 +6092,27 @@ function MenuCrimeNetContractInitiator:modify_node(original_node, data)
 				buy_contract_item:parameters().disabled_color = Color(1, 0.6, 0.2, 0.2)
 
 				buy_contract_item:set_enabled(can_afford)
+			end
+
+			local job_wrapper_item = node:item("job_wrapper")
+
+			if job_wrapper_item and job_data.job_wrapper and #job_data.job_wrapper > 1 then
+				job_wrapper_item:clear_options()
+
+				for i, job in ipairs(job_data.job_wrapper) do
+					local option = CoreMenuItemOption.ItemOption:new({
+						_meta = "option",
+						localize = false,
+						text_id = managers.localization:text(job.name_id),
+						value = i
+					})
+
+					job_wrapper_item:add_option(option)
+				end
+
+				job_wrapper_item:set_enabled(true)
+			else
+				job_wrapper_item:set_visible(false)
 			end
 		end
 
@@ -9579,7 +9606,7 @@ function MenuCrimeNetFiltersInitiator:add_filters(node)
 		local contact = job_tweak.contact
 		local contact_tweak = tweak_data.narrative.contacts[contact]
 		local is_hidden = (job_tweak.hidden or contact_tweak and contact_tweak.hidden) and not job_tweak.show_in_filters
-		local allow = not job_tweak.wrapped_to_job and not is_hidden
+		local allow = not job_tweak.wrapped_to_job and not is_hidden and not job_tweak.variation_wrapper
 
 		if allow then
 			local text_id, color_data = tweak_data.narrative:create_job_name(job_id)
@@ -9832,7 +9859,7 @@ function MenuCrimeNetSmartmatchmakeInitiator:add_filters(node)
 		local contact_tweak = tweak_data.narrative.contacts[job_tweak.contact]
 		local is_hidden = job_tweak.hidden or contact_tweak and contact_tweak.hidden
 
-		if not job_tweak.wrapped_to_job and not is_hidden then
+		if not job_tweak.wrapped_to_job and not is_hidden and not job_tweak.variation_wrapper then
 			local text_id, color_data = tweak_data.narrative:create_job_name(job_id)
 			local params = {
 				_meta = "option",

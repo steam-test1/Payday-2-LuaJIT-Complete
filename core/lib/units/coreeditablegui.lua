@@ -35,7 +35,7 @@ function CoreEditableGui:init(unit)
 
 	local text_object = self._guis[1].gui:child("std_text")
 
-	self._font_size = text_object:font_size()
+	self._font_size = self._font_size or text_object:font_size()
 
 	self:set_font_size(self._font_size)
 

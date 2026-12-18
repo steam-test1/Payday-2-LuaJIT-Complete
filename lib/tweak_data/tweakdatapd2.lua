@@ -761,6 +761,15 @@ function TweakData:_init_pd2()
 			32
 		}
 	}
+	self.hud_icons.no69 = {
+		texture = "guis/dlcs/xm26/textures/pd2/no69",
+		texture_rect = {
+			0,
+			0,
+			32,
+			32
+		}
+	}
 
 	self:_setup_point_of_no_returns()
 	self:_setup_scene_poses()

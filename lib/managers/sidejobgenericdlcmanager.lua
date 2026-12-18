@@ -78,12 +78,10 @@ function SideJobGenericDLCManager:save(cache)
 		table.insert(challenges, challenge_data)
 	end
 
-	local save_data = {
+	cache[self.save_table_name] = {
 		version = self.save_version,
 		challenges = challenges
 	}
-
-	cache[self.save_table_name] = save_data
 end
 
 function SideJobGenericDLCManager:load(cache, version)

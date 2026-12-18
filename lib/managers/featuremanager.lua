@@ -30,6 +30,7 @@ function FeatureManager:_setup()
 	self._default.announcements.lrth_event_explanation = 1
 	self._default.announcements.lrfo_event_explanation = 1
 	self._default.announcements.pda10_event_explanation = 1
+	self._default.announcements.blackmarket_invalid_unusable_new = true
 	self._default.external_notifications = {
 		dialog_texas_heat_drop_name = {
 			"rat_oilbaron",
@@ -120,6 +121,7 @@ function FeatureManager:reset()
 	Global.feature_manager.announcements.lrth_event_explanation = 1
 	Global.feature_manager.announcements.lrfo_event_explanation = 1
 	Global.feature_manager.announcements.pda10_event_explanation = 1
+	Global.feature_manager.announcements.blackmarket_invalid_unusable_new = true
 	Global.feature_manager.announced = {}
 	Global.feature_manager.external_notifications = {}
 	self._global = Global.feature_manager
@@ -333,6 +335,16 @@ function FeatureManager:infamy_2_0()
 	managers.menu:show_new_message_dialog({
 		text = "menu_feature_infamy_2_0_desc",
 		title = "menu_feature_infamy_2_0"
+	})
+
+	return true
+end
+
+function FeatureManager:blackmarket_invalid_unusable_new()
+	print("FeatureManager:blackmarket_invalid_unusable_new()")
+	managers.menu:show_new_message_dialog({
+		text = "menu_blackmarket_invalid_unusable_new_desc",
+		title = "menu_blackmarket_invalid_unusable_new"
 	})
 
 	return true

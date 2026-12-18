@@ -2330,6 +2330,10 @@ function TweakData:init()
 			explosion = false,
 			fire = false
 		},
+		no69 = {
+			explosion = false,
+			fire = false
+		},
 		fir_com = {
 			explosion = false,
 			fire = false
@@ -2682,9 +2686,10 @@ function TweakData:init()
 	self.projectiles.wpn_prj_target.sounds.flyby_stop = "target_flyby_stop"
 	self.projectiles.wpn_prj_target.sounds.impact = "target_impact_gen"
 	self.projectiles.frag_com = {}
-	self.projectiles.frag_com.damage = 60
+	self.projectiles.frag_com.damage = 160
 	self.projectiles.frag_com.curve_pow = 0.1
-	self.projectiles.frag_com.range = 1000
+	self.projectiles.frag_com.player_damage = 10
+	self.projectiles.frag_com.range = 500
 	self.projectiles.frag_com.name_id = "bm_grenade_frag_com"
 	self.projectiles.concussion = {}
 	self.projectiles.concussion.damage = 0
@@ -2937,6 +2942,14 @@ function TweakData:init()
 			flyby_stop = "flare_flyby_stop"
 		}
 	}
+	self.projectiles.no69 = {}
+	self.projectiles.no69.name_id = "bm_grenade_no69"
+	self.projectiles.no69.damage = 100
+	self.projectiles.no69.init_timer = 10
+	self.projectiles.no69.curve_pow = 0.1
+	self.projectiles.no69.player_damage = 8
+	self.projectiles.no69.range = 350
+	self.projectiles.no69.launch_speed = 500
 	self.voting = {}
 	self.voting.timeout = 30
 	self.voting.cooldown = 50

@@ -448,28 +448,47 @@ end
 
 function PerpetualEventManager.tweak_christmas_heists(tweak_data)
 	tweak_data.levels.roberts.is_christmas_heist = true
-	tweak_data.levels.hox_1.world_name = "narratives/dentist/hox/stage_1_xmn"
-	tweak_data.levels.hox_1.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_1_xmn_df"
-	tweak_data.levels.hox_1.music_overrides = {
-		track_20 = "track_66"
+	tweak_data.levels.hox_1_xmas.is_christmas_heist = true
+	tweak_data.levels.hox_2_xmas.is_christmas_heist = true
+	tweak_data.narrative.jobs.hox_xmas.contact = tweak_data.narrative.jobs.hox.contact
+	tweak_data.narrative.jobs.hox_xmas.variation = true
+	tweak_data.narrative.jobs.hox_wrapper.variation_wrapper = {
+		{
+			id = "hox_xmas",
+			name_id = "heist_variation_xmas"
+		},
+		{
+			id = "hox",
+			name_id = "heist_variation_regular"
+		}
 	}
-	tweak_data.levels.hox_1.is_christmas_heist = true
-	tweak_data.levels.hox_2.world_name = "narratives/dentist/hox/stage_2_xmn"
-	tweak_data.levels.hox_2.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_2_xmn_df"
-	tweak_data.levels.hox_2.music_overrides = {
-		track_21 = "track_67"
-	}
-	tweak_data.levels.hox_2.is_christmas_heist = true
 	tweak_data.levels.brb.is_christmas_heist = true
-	tweak_data.levels.tag.world_name = "narratives/locke/tag_xmn"
-	tweak_data.levels.tag.music_overrides = {
-		music_tag = "music_xmn"
+	tweak_data.levels.tag_xmas.is_christmas_heist = true
+	tweak_data.narrative.jobs.tag_xmas.contact = tweak_data.narrative.jobs.tag.contact
+	tweak_data.narrative.jobs.tag_xmas.variation = true
+	tweak_data.narrative.jobs.tag_wrapper.variation_wrapper = {
+		{
+			id = "hox_xmas",
+			name_id = "heist_variation_xmas"
+		},
+		{
+			id = "hox",
+			name_id = "heist_variation_regular"
+		}
 	}
-	tweak_data.levels.tag.load_screen = "guis/dlcs/xmn/textures/loading/job_tag_xmn_df"
-	tweak_data.levels.tag.is_christmas_heist = true
-	tweak_data.levels.fex.world_name = "narratives/vlad/fex_xmas"
-	tweak_data.levels.fex.load_screen = "guis/dlcs/fex/textures/loading/job_fex_01_df"
-	tweak_data.levels.fex.is_christmas_heist = true
+	tweak_data.levels.fex_xmas.is_christmas_heist = true
+	tweak_data.narrative.jobs.fex_xmas.contact = tweak_data.narrative.jobs.fex.contact
+	tweak_data.narrative.jobs.fex_xmas.variation = true
+	tweak_data.narrative.jobs.fex_wrapper.variation_wrapper = {
+		{
+			id = "fex_xmas",
+			name_id = "heist_variation_xmas"
+		},
+		{
+			id = "fex",
+			name_id = "heist_variation_regular"
+		}
+	}
 end
 
 function PerpetualEventManager.tweak_xmas(tweak_data)

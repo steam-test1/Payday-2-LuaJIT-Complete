@@ -743,6 +743,24 @@ function BlackMarketTweakData:_init_projectiles(tweak_data)
 		unit = "units/pd2_dlc_unk/weapons/wpn_prj_flun_flare/wpn_prj_flun_flare",
 		weapon_id = "flun"
 	}
+	self.projectiles.no69 = {}
+	self.projectiles.no69.name_id = "bm_grenade_no69"
+	self.projectiles.no69.desc_id = "bm_grenade_no69_desc"
+	self.projectiles.no69.unit = "units/pd2_dlc_xm26/weapons/wpn_fps_thr_no69/wpn_third_thr_no69"
+	self.projectiles.no69.unit_dummy = "units/pd2_dlc_xm26/weapons/wpn_fps_thr_no69/wpn_fps_thr_no69"
+	self.projectiles.no69.icon = "no69"
+	self.projectiles.no69.throwable = true
+	self.projectiles.no69.max_amount = 5
+	self.projectiles.no69.animation = "throw_dada"
+	self.projectiles.no69.anim_global_param = "projectile_dada"
+	self.projectiles.no69.throw_allowed_expire_t = 0
+	self.projectiles.no69.expire_t = 1.23
+	self.projectiles.no69.repeat_expire_t = 1
+	self.projectiles.no69.is_a_grenade = true
+	self.projectiles.no69.is_explosive = true
+	self.projectiles.no69.impact_detonation = true
+	self.projectiles.no69.texture_bundle_folder = "xm26"
+	self.projectiles.no69.dlc = "xm26"
 	self._projectiles_index = {
 		"frag",
 		"launcher_frag",
@@ -823,7 +841,8 @@ function BlackMarketTweakData:_init_projectiles(tweak_data)
 		"dart_daze",
 		"dart_revive",
 		"laser_watch",
-		"flun_flare"
+		"flun_flare",
+		"no69"
 	}
 
 	local free_dlcs = tweak_data:free_dlc_list()

@@ -44,6 +44,18 @@ local DEFAULT_CUSTOMIZE_MASK_BLUEPRINT = {
 	}
 }
 
+BlackMarketManager.invalid_unusable_reasons = {
+	bad_global_value = "bad_global_value",
+	bad_mask_id = "bad_mask_id",
+	bad_material_id = "bad_material_id",
+	bad_part_id = "bad_part_id",
+	bad_texture_id = "bad_texture_id",
+	bad_weapon_factory_id = "bad_weapon_factory_id",
+	bad_weapon_factory_mismatch = "bad_weapon_factory_mismatch",
+	bad_weapon_id = "bad_weapon_id",
+	duped_part_id = "duped_part_id"
+}
+
 function BlackMarketManager:init()
 	self:_setup()
 end
@@ -526,6 +538,10 @@ function BlackMarketManager:weapon_unlocked_by_crafted(category, slot)
 		return false
 	end
 
+	if crafted.invalid_unusable then
+		return false
+	end
+
 	local weapon_id = crafted.weapon_id
 	local cosmetics = crafted.cosmetics
 	local cosmetics_data = cosmetics and cosmetics.id and tweak_data.blackmarket.weapon_skins[cosmetics.id]
@@ -842,17 +858,6 @@ function BlackMarketManager:equipped_weapon(category, weap_category)
 
 	if not Global.blackmarket_manager.crafted_items[category] then
 		self:aquire_default_weapons()
-	else
-		local weap_factory_manager = managers.weapon_factory
-		local weap_verify_f = weap_factory_manager.verify_weapon
-		local on_sell_weap_f = self.on_sell_weapon
-		local cur_equip_data
-
-		for s, crafted in pairs(Global.blackmarket_manager.crafted_items[category]) do
-			if not weap_verify_f(weap_factory_manager, crafted.weapon_id, crafted.factory_id) then
-				on_sell_weap_f(self, category, s, not crafted.equipped)
-			end
-		end
 	end
 
 	for slot, data in pairs(Global.blackmarket_manager.crafted_items[category]) do
@@ -1068,9 +1073,7 @@ function BlackMarketManager:equip_weapon(category, slot, skip_outfit)
 	local cache_data_override
 
 	for s, crafted in pairs(Global.blackmarket_manager.crafted_items[category]) do
-		if not weap_verify_f(weap_factory_manager, crafted.weapon_id, crafted.factory_id) then
-			on_sell_weap_f(self, category, s, not crafted.equipped)
-		elseif s == slot and self:weapon_unlocked_by_crafted(category, slot) then
+		if s == slot and self:weapon_unlocked_by_crafted(category, slot) then
 			crafted.equipped = true
 			cache_data_override = crafted
 		else
@@ -4486,6 +4489,10 @@ function BlackMarketManager:crafted_mask_unlocked(slot)
 		return nil
 	end
 
+	if crafted.invalid_unusable then
+		return nil
+	end
+
 	local mask_tweak_data = tweak_data.blackmarket.masks[crafted.mask_id]
 	local crafted_dlc = managers.dlc:global_value_to_dlc(crafted.global_value)
 	local mask_dlc = mask_tweak_data and mask_tweak_data.dlc
@@ -4970,6 +4977,29 @@ function BlackMarketManager:on_sell_weapon(category, slot, skip_verification)
 			managers.statistics:publish_equipped_to_steam()
 		end
 	end
+end
+
+function BlackMarketManager:on_invalid_lock_craft(category, slot, reason, skip_verification)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:on_invalid_lock_craft] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return
+	end
+
+	Application:debug("[BlackMarketManager:BMK] Masking invalid cat/slot/reason:", category, slot, reason)
+
+	local item = self._global.crafted_items[category][slot]
+
+	item.invalid_unusable = item.invalid_unusable or {}
+	item.invalid_unusable[reason] = true
+
+	if not skip_verification then
+		self:_verfify_equipped_category(category)
+	end
+end
+
+function BlackMarketManager:new_invalid_unusable_crafted_item()
+	return self._new_invalid_unusable_crafted_item
 end
 
 function BlackMarketManager:_update_menu_scene_primary()
@@ -9033,93 +9063,104 @@ function BlackMarketManager:_cleanup_blackmarket()
 	local cleanup_mask = false
 	local crafted_masks = crafted_items.masks
 
-	for slot, mask in pairs(crafted_masks) do
-		local mask_data = tweak_data.blackmarket.masks[mask.mask_id]
+	for slot, item in pairs(crafted_masks) do
+		local was_invalid = item.invalid_unusable
 
-		cleanup_mask = false
-		cleanup_mask = not mask_data or mask_data.inaccessible or not chk_global_value_func(mask.global_value, mask, mask_data.infamous and "infamous" or mask_data.dlc or mask_data.global_value)
+		item.invalid_unusable = nil
 
-		local blueprint = mask.blueprint or {}
+		if was_invalid then
+			Application:warn("[BlackMarketManager:_cleanup_blackmarket] is checking on a previously invalid mask", slot, item.mask_id)
+		end
 
-		if not cleanup_mask then
-			if not blueprint.color_c then
-				print("[BlackMarketManager:LICConverter] Mask was missing a color_c, adding...")
+		local mask_data = tweak_data.blackmarket.masks[item.mask_id]
 
-				blueprint.color_c = {
-					global_value = "normal",
-					id = "strip_paint"
-				}
+		if not mask_data then
+			self:on_invalid_lock_craft("masks", slot, "bad_mask_id")
+
+			cleanup_mask = true
+
+			if not was_invalid and item.invalid_unusable then
+				self._new_invalid_unusable_crafted_item = true
+			end
+		else
+			cleanup_mask = false
+			cleanup_mask = not mask_data or mask_data.inaccessible or not chk_global_value_func(item.global_value, item, mask_data.infamous and "infamous" or mask_data.dlc or mask_data.global_value)
+
+			local blueprint = item.blueprint or {}
+
+			if not cleanup_mask then
+				if not blueprint.color_c then
+					print("[BlackMarketManager:LICConverter] Mask was missing a color_c, adding...")
+
+					blueprint.color_c = {
+						global_value = "normal",
+						id = "strip_paint"
+					}
+				end
+
+				for part_type, data in pairs(blueprint) do
+					local converted_category = MASK_COLOR_CONVERT_MAP[part_type] or part_type
+					local part_data = tweak_data.blackmarket[converted_category] and tweak_data.blackmarket[converted_category][data.id]
+
+					if converted_category == "materials" and (part_type == "color_a" or part_type == "color_b") and not part_data then
+						print("[BlackMarketManager:LICConverter] Has convert color?", data.id, tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material)
+
+						local convert_to_material = tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material or nil
+
+						part_data = convert_to_material and tweak_data.blackmarket.materials[convert_to_material]
+
+						print("[BlackMarketManager:LICConverter] Converting material to ", convert_to_material, data.id, inspect(part_data or {}))
+
+						if part_data then
+							data.id = convert_to_material
+							data.global_value = part_data.infamous and "infamous" or part_data.global_value or "normal"
+						end
+					end
+
+					if not part_data then
+						self:on_invalid_lock_craft("masks", slot, "bad_" .. converted_category .. "_id")
+
+						cleanup_mask = true
+					end
+
+					if not was_invalid and item.invalid_unusable then
+						self._new_invalid_unusable_crafted_item = true
+					end
+
+					cleanup_mask = not part_data
+					cleanup_mask = cleanup_mask or not chk_global_value_func(data.global_value, data, part_data.infamous and "infamous" or part_data.dlc or part_data.global_value)
+				end
 			end
 
-			for part_type, data in pairs(blueprint) do
-				local converted_category = MASK_COLOR_CONVERT_MAP[part_type] or part_type
-				local part_data = tweak_data.blackmarket[converted_category] and tweak_data.blackmarket[converted_category][data.id]
-
-				if converted_category == "materials" and (part_type == "color_a" or part_type == "color_b") and not part_data then
-					print("[BlackMarketManager:LICConverter] Has convert color?", data.id, tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material)
-
-					local convert_to_material = tweak_data.blackmarket.mask_colors[data.id] and tweak_data.blackmarket.mask_colors[data.id].convert_to_material or "plastic"
-
-					part_data = convert_to_material and tweak_data.blackmarket.materials[convert_to_material]
-
-					print("[BlackMarketManager:LICConverter] Converting material to ", convert_to_material, data.id, inspect(part_data or {}))
-
-					if part_data then
-						data.id = convert_to_material
-						data.global_value = part_data.infamous and "infamous" or part_data.global_value or "normal"
-					end
-				end
-
-				cleanup_mask = not part_data
-				cleanup_mask = cleanup_mask or not chk_global_value_func(data.global_value, data, part_data.infamous and "infamous" or part_data.dlc or part_data.global_value)
-
-				if cleanup_mask then
-					print("[BlackMarketManager:LICConverter] Mask added to cleanup due to", converted_category, part_type, "-", data.id)
-
-					break
-				end
+			if cleanup_mask then
+				-- Nothing
 			end
 		end
 
-		if cleanup_mask then
-			print("[BlackMarketManager:_cleanup_blackmarket] Mask wants cleanup", slot)
+		if cleanup_mask and slot ~= 1 then
+			item.equipped = false
 
-			if slot == 1 then
-				self._global.crafted_items.masks[slot] = false
+			Application:warn("[BlackMarketManager:BMK] Unequipping mask thats due for cleanup!", slot, inspect(item))
 
-				self:on_buy_mask(self._defaults.mask, "normal", 1, nil)
-			else
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Mask or component of mask invalid, Selling the mask!", "mask_id", mask.mask_id, "global_value", mask.global_value, "blueprint", inspect(blueprint))
-				self:on_sell_mask(slot, true)
-			end
+			local preferred_character_mask = crafted_masks[1]
+
+			preferred_character_mask.equipped = true
+			preferred_character_mask.modded = false
 		end
 	end
 
-	local invalid_weapons = {}
-	local invalid_parts = {}
 	local invalid_cosmetics = {}
 
-	local function invalid_add_weapon_remove_parts_func(slot, item, part_id)
-		table.insert(invalid_weapons, slot)
-		Application:error("BlackMarketManager:_cleanup_blackmarket() Part non-existent, weapon invalid", "weapon_id", item.weapon_id, "slot", slot)
-
-		for i = #invalid_parts, 1, -1 do
-			if invalid_parts[i] and invalid_parts[i].slot == slot then
-				Application:error("removing part from invalid_parts", "part_id", part_id)
-				table.remove(invalid_parts, i)
-			end
-		end
-	end
-
-	local function charm_cleanup_quick_fix(blueprint)
-		local charm_prefix = "wpn_fps_upg_charm_"
-		local tweak_data_weapon_factory_parts = tweak_data.weapon.factory.parts
+	local function cleanup_doubles(blueprint)
+		local previous_part_ids = {}
 
 		for idx, part_id in dpairs(blueprint) do
-			if charm_prefix == string.sub(part_id, 1, #charm_prefix) and not tweak_data_weapon_factory_parts[part_id] then
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Weapon charm '" .. part_id .. "' does not exist! Quickly removing it from the weapon blueprint before cleanup begins.")
+			if previous_part_ids[part_id] then
+				print("[BlackMarketManager:_cleanup_blackmarket] Removed double of", part_id)
 				table.remove(blueprint, idx)
 			end
+
+			previous_part_ids[part_id] = true
 		end
 	end
 
@@ -9136,11 +9177,17 @@ function BlackMarketManager:_cleanup_blackmarket()
 	}) do
 		local crafted_category = self._global.crafted_items[category]
 
-		invalid_weapons = {}
-		invalid_parts = {}
 		invalid_cosmetics = {}
 
 		for slot, item in pairs(crafted_category) do
+			local was_invalid = item.invalid_unusable
+
+			item.invalid_unusable = nil
+
+			if was_invalid then
+				Application:warn("[BlackMarketManager:_cleanup_blackmarket] is checking on a previously invalid weapon", slot, item.weapon_id)
+			end
+
 			local factory_id = item.factory_id
 			local weapon_id = item.weapon_id
 			local blueprint = item.blueprint
@@ -9150,7 +9197,7 @@ function BlackMarketManager:_cleanup_blackmarket()
 			local index_table = {}
 			local default_blueprint = managers.weapon_factory:get_default_blueprint_by_factory_id(factory_id)
 
-			charm_cleanup_quick_fix(blueprint)
+			cleanup_doubles(blueprint)
 
 			if missing_from_default[factory_id] then
 				for _, part in ipairs(missing_from_default[factory_id]) do
@@ -9169,7 +9216,24 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 			if weapon_invalid then
 				Application:warn("[BlackMarketManager:_cleanup_blackmarket] weapon in slot was invalid for some reason", slot, bad_weapon_id and "bad_weapon_id", bad_weapon_factory_id and "bad_weapon_factory_id", bad_weapon_factory_mismatch and "bad_weapon_factory_mismatch", bad_global_value and "bad_global_value")
-				table.insert(invalid_weapons, slot)
+
+				if bad_weapon_id then
+					self:on_invalid_lock_craft(category, slot, "bad_weapon_id")
+				else
+					if bad_global_value then
+						self:on_invalid_lock_craft(category, slot, "bad_global_value")
+					end
+
+					if bad_weapon_factory_id then
+						self:on_invalid_lock_craft(category, slot, "bad_weapon_factory_id")
+					elseif bad_weapon_factory_mismatch then
+						self:on_invalid_lock_craft(category, slot, "bad_weapon_factory_mismatch")
+					end
+				end
+
+				if not was_invalid and item.invalid_unusable then
+					self._new_invalid_unusable_crafted_item = true
+				end
 			else
 				item.global_values = item.global_values or {}
 
@@ -9182,7 +9246,8 @@ function BlackMarketManager:_cleanup_blackmarket()
 						Application:error("BlackMarketManager:_cleanup_blackmarket() Weapon part no longer in uses parts or bad global value", "part_id", part_id, "weapon_id", item.weapon_id, "part_global_value", item.global_values[part_id])
 
 						if table.contains(default_blueprint, part_id) then
-							invalid_add_weapon_remove_parts_func(slot, item, part_id)
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "remove part?")
+							self:on_invalid_lock_craft(category, slot, "bad_part_id")
 
 							break
 						else
@@ -9200,25 +9265,15 @@ function BlackMarketManager:_cleanup_blackmarket()
 								end
 
 								if default_mod then
-									table.insert(invalid_parts, {
-										global_value = "normal",
-										reason = "not for weapon (default)",
-										refund = false,
-										slot = slot,
-										default_mod = default_mod,
-										part_id = part_id
-									})
+									print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "not for weapon (default)")
+									self:on_invalid_lock_craft(category, slot, "bad_part_id")
 								else
-									table.insert(invalid_parts, {
-										reason = "not for weapon",
-										refund = true,
-										slot = slot,
-										global_value = item.global_values[part_id] or "normal",
-										part_id = part_id
-									})
+									print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "not for weapon (added)")
+									self:on_invalid_lock_craft(category, slot, "bad_part_id")
 								end
 							else
-								invalid_add_weapon_remove_parts_func(slot, item, part_id)
+								print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "didnt exist?")
+								self:on_invalid_lock_craft(category, slot, "bad_part_id")
 
 								break
 							end
@@ -9244,22 +9299,11 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 					if remove_part then
 						if default_mod then
-							table.insert(invalid_parts, {
-								global_value = "normal",
-								reason = "duplicate part (default)",
-								refund = false,
-								slot = slot,
-								default_mod = default_mod,
-								part_id = part_id
-							})
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "duplicate part (default)")
+							self:on_invalid_lock_craft(category, slot, "duped_part_id")
 						else
-							table.insert(invalid_parts, {
-								reason = "duplicate part",
-								refund = true,
-								slot = slot,
-								global_value = item.global_values[part_id] or "normal",
-								part_id = part_id
-							})
+							print("[BlackMarketManager:_cleanup_blackmarket]", category, slot, part_id, "duplicate part (added)")
+							self:on_invalid_lock_craft(category, slot, "duped_part_id")
 						end
 					end
 				end
@@ -9273,6 +9317,10 @@ function BlackMarketManager:_cleanup_blackmarket()
 				else
 					item.customize_locked = nil
 					item.locked_name = nil
+				end
+
+				if not was_invalid and item.invalid_unusable then
+					self._new_invalid_unusable_crafted_item = true
 				end
 			end
 
@@ -9315,29 +9363,6 @@ function BlackMarketManager:_cleanup_blackmarket()
 		for _, slot in ipairs(invalid_cosmetics) do
 			Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon skin", "slot", slot, "inspect", inspect(crafted_category[slot]))
 			self:on_remove_weapon_cosmetics(category, slot, true)
-		end
-
-		for _, slot in ipairs(invalid_weapons) do
-			Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon", "slot", slot, "inspect", inspect(crafted_category[slot]))
-			self:on_sell_weapon(category, slot, true)
-		end
-
-		for _, data in ipairs(invalid_parts) do
-			if crafted_category[data.slot] then
-				Application:error("BlackMarketManager:_cleanup_blackmarket() Removing invalid Weapon part", data.reason, "slot", data.slot, "part_id", data.part_id, "default_mod", data.default_mod, "inspect", inspect(crafted_category[data.slot]), inspect(data))
-
-				if data.default_mod then
-					self:buy_and_modify_weapon(category, data.slot, data.global_value, data.default_mod, true, true, true)
-				else
-					self:remove_weapon_part(category, data.slot, data.global_value, data.part_id, true)
-				end
-
-				if data.refund ~= false then
-					managers.money:refund_weapon_part(crafted_category[data.slot].weapon_id, data.part_id, data.global_value)
-				end
-			else
-				Application:error("BlackMarketManager:_cleanup_blackmarket() No crafted item in slot", "category", category, "slot", data.slot)
-			end
 		end
 	end
 
@@ -9510,6 +9535,64 @@ function BlackMarketManager:_cleanup_blackmarket()
 
 	print("----------------------------------------------------------------------")
 	print("[BlackMarketManager:_cleanup_blackmarket] BLACKMARKET CLEANUP DONE")
+end
+
+function BlackMarketManager:get_invalid_unusable_parts(category, slot)
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:get_invalid_unusable_parts] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return {}
+	end
+
+	local parts = {}
+	local crafted = self._global.crafted_items[category][slot]
+
+	if crafted.blueprint then
+		for i, part_id in ipairs(crafted.blueprint) do
+			if not tweak_data.weapon.factory.parts[part_id] then
+				table.insert(parts, part_id)
+			end
+		end
+	end
+
+	return parts
+end
+
+function BlackMarketManager:get_invalid_unusable_mask_blueprint_parts(slot, reason)
+	local category = "masks"
+
+	if not self._global.crafted_items[category] or not self._global.crafted_items[category][slot] then
+		Application:error("[BlackMarketManager:get_invalid_unusable_mask_blueprint_parts] Nothing to mark in this space. cat/slot:", category, slot)
+
+		return {}
+	end
+
+	local parts = {}
+	local crafted = self._global.crafted_items[category][slot]
+
+	if crafted.modded and crafted.blueprint then
+		if reason == "bad_textures_id" then
+			if crafted.blueprint.pattern.id and not tweak_data.blackmarket.materials[crafted.blueprint.pattern.id] then
+				table.insert(parts, crafted.blueprint.pattern.id)
+			end
+		elseif reason == "bad_materials_id" then
+			if crafted.blueprint.material and not tweak_data.blackmarket.materials[crafted.blueprint.material.id] then
+				table.insert(parts, crafted.blueprint.material.id)
+			end
+
+			for _, key in ipairs({
+				"color_a",
+				"color_b",
+				"color_c"
+			}) do
+				if crafted.blueprint[key] and not tweak_data.blackmarket.materials[crafted.blueprint[key].id] then
+					table.insert(parts, crafted.blueprint[key].id)
+				end
+			end
+		end
+	end
+
+	return parts
 end
 
 function BlackMarketManager:test_clean()
@@ -10048,13 +10131,6 @@ function BlackMarketManager:_verfify_equipped_category(category)
 	local weap_verify_f = weap_factory_manager.verify_weapon
 	local on_sell_weap_f = self.on_sell_weapon
 	local cur_equip_data
-
-	for slot, craft in pairs(self._global.crafted_items[category]) do
-		if not weap_verify_f(weap_factory_manager, craft.weapon_id, craft.factory_id) then
-			print("[BlackMarketManager:_verfify_equipped_category] deleting invalid entry in slot ", slot, " category ", category, " entry data ", inspect(craft))
-			on_sell_weap_f(self, category, slot, not craft.equipped)
-		end
-	end
 
 	for slot, craft in pairs(self._global.crafted_items[category]) do
 		if craft.equipped then

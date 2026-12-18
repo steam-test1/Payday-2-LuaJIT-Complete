@@ -51,7 +51,7 @@ local function short_stat(n)
 	end
 end
 
-function ModWorkshopModItem:init(parent, mod, owner, install_data)
+function ModWorkshopModItem:init(parent, mod, owner)
 	local row_w = parent:row_w() / owner.COLS
 	local row_h = row_w
 
@@ -90,6 +90,30 @@ function ModWorkshopModItem:init(parent, mod, owner, install_data)
 		color = Color.white
 	})
 
+	local mod_install = managers.modworkshop:get_mod_install(mod.id)
+
+	self._update_available = ExtendedPanel:new(self._thumb_holder, {
+		layer = 10,
+		name = "update_available",
+		x = 4,
+		y = 4,
+		visible = mod_install and mod_install.state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE or false
+	})
+
+	self._update_available:bitmap({
+		h = 16,
+		name = "icon",
+		texture = "guis/textures/pd2/blackmarket/inv_newdrop",
+		w = 16
+	})
+	self._update_available:fine_text({
+		name = "text",
+		x = 18,
+		y = 1,
+		text = managers.localization:to_upper_text("menu_mws_update_available"),
+		font = tweak_data.menu.pd2_large_font,
+		font_size = title_font_size
+	})
 	self._placer:add_row(self._thumb_holder)
 
 	self._title = self:_create_text(self._content_panel, {
@@ -219,7 +243,7 @@ function ModWorkshopModItem:init(parent, mod, owner, install_data)
 	if mod.bumped_at then
 		self._stats_holder:fine_text({
 			name = "date",
-			text = os.date("%x, %H:%M", install_data and install_data.installed_at or parse_json_date(mod.bumped_at)),
+			text = os.date("%x, %H:%M", mod_install and mod_install.installed_at or parse_json_date(mod.bumped_at)),
 			font = large_font,
 			font_size = font_size,
 			color = self.SECONDARY_COLOR
@@ -277,6 +301,12 @@ function ModWorkshopModItem:set_thumbnail(texture)
 
 	self._thumb:set_size(best_scale * img_w, best_scale * img_h)
 	self._thumb:set_world_center(self._thumb_holder:world_center())
+end
+
+function ModWorkshopModItem:get_state()
+	local mod_install = managers.modworkshop:get_mod_install(self:id())
+
+	return mod_install and mod_install.state
 end
 
 function ModWorkshopModItem:is_installed()
@@ -344,4 +374,8 @@ end
 
 function ModWorkshopModItem:on_mod_download_progress(now, total)
 	self._progress_line:set_w(self._progress_line:parent():w() * (now / total))
+end
+
+function ModWorkshopModItem:on_mod_state_received(state)
+	self._update_available:set_visible(state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE)
 end

@@ -471,39 +471,43 @@ function ScrollItemList:mouse_moved(button, x, y)
 		return self._scroll:mouse_moved(button, x, y)
 	end
 
-	local used, pointer
+	if self:inside(x, y) then
+		local used, pointer
 
-	for k, v in pairs(self._current_items) do
-		if v:inside(x, y) then
-			if self._click_selection and self._hovered_item ~= v then
-				self:hover_item(v)
-			elseif self._selected_item ~= v and not self._click_selection then
-				self:select_item(v)
+		for k, v in pairs(self._current_items) do
+			if v:inside(x, y) then
+				if self._click_selection and self._hovered_item ~= v then
+					self:hover_item(v)
+				elseif self._selected_item ~= v and not self._click_selection then
+					self:select_item(v)
+				end
+
+				return
 			end
-
-			return
 		end
-	end
 
-	if used then
-		return used, pointer
+		if used then
+			return used, pointer
+		end
 	end
 
 	return ScrollItemList.super.mouse_moved(self, button, x, y)
 end
 
 function ScrollItemList:mouse_pressed(button, x, y)
-	for k, v in pairs(self._current_items) do
-		if v:inside(x, y) then
-			if self._allow_deselect and self._selected_item == v then
-				v = nil
-			end
+	if self:inside(x, y) then
+		for k, v in pairs(self._current_items) do
+			if v:inside(x, y) then
+				if self._allow_deselect and self._selected_item == v then
+					v = nil
+				end
 
-			if self._selected_item ~= v and self._click_selection then
-				self:select_item(v)
-			end
+				if self._selected_item ~= v and self._click_selection then
+					self:select_item(v)
+				end
 
-			break
+				break
+			end
 		end
 	end
 

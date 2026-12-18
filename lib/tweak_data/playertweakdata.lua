@@ -1370,6 +1370,7 @@ function PlayerTweakData:_init_new_stances()
 	self:_init_dart()
 	self:_init_flun()
 	self:_init_bleckert()
+	self:_init_perry()
 end
 
 function PlayerTweakData:_init_hs2000()
@@ -8356,4 +8357,39 @@ function PlayerTweakData:_init_bleckert()
 	self.stances.bleckert.crouched.shoulders.translation = pivot_head_translation - pivot_shoulder_translation:rotate_with(pivot_shoulder_rotation:inverse()):rotate_with(pivot_head_rotation)
 	self.stances.bleckert.crouched.shoulders.rotation = pivot_head_rotation * pivot_shoulder_rotation:inverse()
 	self.stances.bleckert.crouched.vel_overshot.pivot = pivot_shoulder_translation + Vector3(0, -40, 0)
+end
+
+function PlayerTweakData:_init_perry()
+	self.stances.perry = deep_clone(self.stances.default)
+
+	local pivot_shoulder_translation = Vector3(9.96548, 30.0752, -4.76283)
+	local pivot_shoulder_rotation = Rotation(-3.68456e-05, 1.02449e-05, 0.00104715)
+	local pivot_head_translation = Vector3(10, 42, -4)
+	local pivot_head_rotation = Rotation(0, 0, 0)
+
+	self.stances.perry.standard.shoulders.translation = pivot_head_translation - pivot_shoulder_translation:rotate_with(pivot_shoulder_rotation:inverse()):rotate_with(pivot_head_rotation)
+	self.stances.perry.standard.shoulders.rotation = pivot_head_rotation * pivot_shoulder_rotation:inverse()
+	self.stances.perry.standard.vel_overshot.pivot = pivot_shoulder_translation + Vector3(0, -32, 0)
+	self.stances.perry.standard.vel_overshot.yaw_neg = 9
+	self.stances.perry.standard.vel_overshot.yaw_pos = -9
+	self.stances.perry.standard.vel_overshot.pitch_neg = -12
+	self.stances.perry.standard.vel_overshot.pitch_pos = 12
+
+	local pivot_head_translation = Vector3(-0.572, 28, 1.54)
+	local pivot_head_rotation = Rotation(0, 0, 0)
+
+	self.stances.perry.steelsight.shoulders.translation = pivot_head_translation - pivot_shoulder_translation:rotate_with(pivot_shoulder_rotation:inverse()):rotate_with(pivot_head_rotation)
+	self.stances.perry.steelsight.shoulders.rotation = pivot_head_rotation * pivot_shoulder_rotation:inverse()
+	self.stances.perry.steelsight.vel_overshot.pivot = pivot_shoulder_translation + Vector3(0, -50, 0)
+	self.stances.perry.steelsight.vel_overshot.yaw_neg = 0
+	self.stances.perry.steelsight.vel_overshot.yaw_pos = -0
+	self.stances.perry.steelsight.vel_overshot.pitch_neg = -0
+	self.stances.perry.steelsight.vel_overshot.pitch_pos = 0
+
+	local pivot_head_translation = Vector3(9, 41, -6)
+	local pivot_head_rotation = Rotation(0, 0, 0)
+
+	self.stances.perry.crouched.shoulders.translation = pivot_head_translation - pivot_shoulder_translation:rotate_with(pivot_shoulder_rotation:inverse()):rotate_with(pivot_head_rotation)
+	self.stances.perry.crouched.shoulders.rotation = pivot_head_rotation * pivot_shoulder_rotation:inverse()
+	self.stances.perry.crouched.vel_overshot.pivot = pivot_shoulder_translation + Vector3(0, -30, 0)
 end

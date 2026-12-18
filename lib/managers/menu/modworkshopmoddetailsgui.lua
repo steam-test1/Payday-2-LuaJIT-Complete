@@ -94,16 +94,10 @@ function ModWorkshopModDetailsGui:set_mod(mod, fixed_h)
 			self:set_thumbnail(texture)
 		end
 	end)
-
-	if mod.name then
-		self._name:set_text(mod.name:upper())
-	end
-
-	if mod.user_name then
-		self._owner:set_text(loc:to_upper_text("menu_mws_uploaded_by", {
-			USER = mod.user_name
-		}))
-	end
+	self._name:set_text(mod.name and mod.name:upper() or "")
+	self._owner:set_text(mod.user_name and loc:to_upper_text("menu_mws_uploaded_by", {
+		USER = mod.user_name
+	}) or "")
 
 	if mod.short_desc then
 		self._short_desc:set_text(mod.short_desc:upper())

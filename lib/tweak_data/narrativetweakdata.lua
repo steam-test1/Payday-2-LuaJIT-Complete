@@ -667,6 +667,20 @@ function NarrativeTweakData:init(tweak_data)
 		"welcome_to_the_jungle_prof",
 		"welcome_to_the_jungle_night_prof"
 	}
+	self.jobs.welcome_to_the_jungle_wrapper_prof.variation_wrapper = {
+		{
+			id = "welcome_to_the_jungle_wrapper_prof",
+			name_id = "heist_variation_random"
+		},
+		{
+			id = "welcome_to_the_jungle_prof",
+			name_id = "heist_variation_day"
+		},
+		{
+			id = "welcome_to_the_jungle_night_prof",
+			name_id = "heist_variation_night"
+		}
+	}
 	self.jobs.welcome_to_the_jungle_wrapper_prof.jc = 70
 	self.jobs.welcome_to_the_jungle_wrapper_prof.region = "professional"
 	self.jobs.welcome_to_the_jungle_wrapper_prof.payout = {
@@ -688,6 +702,19 @@ function NarrativeTweakData:init(tweak_data)
 		700000
 	}
 	self.jobs.welcome_to_the_jungle = {}
+	self.jobs.welcome_to_the_jungle.name_id = "heist_welcome_to_the_jungle"
+	self.jobs.welcome_to_the_jungle.briefing_id = "heist_welcome_to_the_jungle_crimenet"
+	self.jobs.welcome_to_the_jungle.briefing_event = "elp_bigoil_brf"
+	self.jobs.welcome_to_the_jungle.debrief_event = "elp_bigoil_debrief"
+	self.jobs.welcome_to_the_jungle.crimenet_callouts = {
+		"elp_bigoil_cnc_01"
+	}
+	self.jobs.welcome_to_the_jungle.crimenet_videos = {
+		"cn_bigoil1",
+		"cn_bigoil2",
+		"cn_bigoil3"
+	}
+	self.jobs.welcome_to_the_jungle.contract_visuals = self.jobs.welcome_to_the_jungle_wrapper.contract_visuals
 	self.jobs.welcome_to_the_jungle.job_wrapper = nil
 	self.jobs.welcome_to_the_jungle.package = "packages/job_bigoil"
 	self.jobs.welcome_to_the_jungle.chain = {
@@ -822,6 +849,20 @@ function NarrativeTweakData:init(tweak_data)
 		"watchdogs",
 		"watchdogs_night"
 	}
+	self.jobs.watchdogs_wrapper.variation_wrapper = {
+		{
+			id = "watchdogs_wrapper",
+			name_id = "heist_variation_random"
+		},
+		{
+			id = "watchdogs",
+			name_id = "heist_variation_day"
+		},
+		{
+			id = "watchdogs_night",
+			name_id = "heist_variation_night"
+		}
+	}
 	self.jobs.watchdogs_wrapper.briefing_event = "hct_watchdogs_brf_speak"
 	self.jobs.watchdogs_wrapper.debrief_event = "hct_watchdogs_debrief"
 	self.jobs.watchdogs_wrapper.crimenet_callouts = {
@@ -870,6 +911,19 @@ function NarrativeTweakData:init(tweak_data)
 		40000
 	}
 	self.jobs.watchdogs = {}
+	self.jobs.watchdogs.name_id = "heist_watchdogs"
+	self.jobs.watchdogs.briefing_id = "heist_watchdogs_crimenet"
+	self.jobs.watchdogs.briefing_event = "hct_watchdogs_brf_speak"
+	self.jobs.watchdogs.debrief_event = "hct_watchdogs_debrief"
+	self.jobs.watchdogs.crimenet_callouts = {
+		"hct_watchdogs_cnc_01"
+	}
+	self.jobs.watchdogs.crimenet_videos = {
+		"cn_watchdog1",
+		"cn_watchdog2",
+		"cn_watchdog3"
+	}
+	self.jobs.watchdogs.contract_visuals = self.jobs.watchdogs_wrapper.contract_visuals
 	self.jobs.watchdogs.package = "packages/job_watchdogs"
 	self.jobs.watchdogs.chain = {
 		self.stages.watchdogs_1_d,
@@ -2684,6 +2738,57 @@ function NarrativeTweakData:init(tweak_data)
 		53400,
 		53400
 	}
+	self.stages.hox_1_xmas = {
+		dlc = "pd2_clan",
+		level_id = "hox_1_xmas",
+		type = "d",
+		type_id = "heist_type_assault"
+	}
+	self.stages.hox_2_xmas = {
+		dlc = "pd2_clan",
+		level_id = "hox_2_xmas",
+		type = "d",
+		type_id = "heist_type_assault"
+	}
+	self.jobs.hox_xmas = deep_clone(self.jobs.hox)
+	self.jobs.hox_xmas.variation = true
+	self.jobs.hox_xmas.chain = {
+		self.stages.hox_1_xmas,
+		self.stages.hox_2_xmas
+	}
+	self.jobs.hox_wrapper = {}
+	self.jobs.hox_wrapper.name_id = "heist_hox"
+	self.jobs.hox_wrapper.briefing_id = "heist_hox_crimenet"
+	self.jobs.hox_wrapper.contact = "the_dentist"
+	self.jobs.hox_wrapper.chain = {
+		{}
+	}
+	self.jobs.hox_wrapper.dlc = "pd2_clan"
+	self.jobs.hox_wrapper.briefing_event = "dentist_hb1_cbf_01"
+	self.jobs.hox_wrapper.crimenet_callouts = {
+		"dentist_hb1_cnc_01"
+	}
+	self.jobs.hox_wrapper.crimenet_videos = {
+		"cn_hox1",
+		"cn_hox2",
+		"cn_hox3",
+		"cn_hox4",
+		"cn_big1",
+		"cn_big2",
+		"cn_big3"
+	}
+	self.jobs.hox_wrapper.jc = 0
+	self.jobs.hox_wrapper.variation_wrapper = {
+		{
+			id = "hox",
+			name_id = "heist_variation_regular"
+		}
+	}
+	self.jobs.hox_wrapper.contract_visuals = {}
+	self.jobs.hox_wrapper.contract_visuals.preview_image = {
+		folder = "bro",
+		id = "hoxton_breakout_01"
+	}
 	self.stages.pines = {
 		level_id = "pines",
 		type = "d",
@@ -3049,6 +3154,20 @@ function NarrativeTweakData:init(tweak_data)
 		9,
 		1
 	}
+	self.jobs.crojob_wrapper.variation_wrapper = {
+		{
+			id = "crojob_wrapper",
+			name_id = "heist_variation_random"
+		},
+		{
+			id = "crojob2",
+			name_id = "heist_variation_day"
+		},
+		{
+			id = "crojob2_night",
+			name_id = "heist_variation_night"
+		}
+	}
 	self.jobs.crojob_wrapper.briefing_event = "butcher_cr1_cbf_03"
 	self.jobs.crojob_wrapper.debrief_event = "butcher_cr1_debrief_03"
 	self.jobs.crojob_wrapper.crimenet_callouts = {
@@ -3120,6 +3239,19 @@ function NarrativeTweakData:init(tweak_data)
 		world_setting = "night"
 	}
 	self.jobs.crojob2 = {}
+	self.jobs.crojob2.name_id = "heist_crojob2"
+	self.jobs.crojob2.briefing_id = "heist_crojob2_crimenet"
+	self.jobs.crojob2.briefing_event = "butcher_cr1_cbf_03"
+	self.jobs.crojob2.debrief_event = "butcher_cr1_debrief_03"
+	self.jobs.crojob2.crimenet_callouts = {
+		"butcher_cr1_cnc_01"
+	}
+	self.jobs.crojob2.crimenet_videos = {
+		"cn_cro1",
+		"cn_cro1",
+		"cn_cro1"
+	}
+	self.jobs.crojob2.contract_visuals = self.jobs.crojob_wrapper.contract_visuals
 	self.jobs.crojob2.package = "packages/job_crojob"
 	self.jobs.crojob2.chain = {
 		self.stages.crojob2_d
@@ -5627,6 +5759,41 @@ function NarrativeTweakData:init(tweak_data)
 		4,
 		23
 	}
+	self.stages.tag_xmas = {
+		level_id = "tag_xmas",
+		type = "d",
+		type_id = "heist_type_assault"
+	}
+	self.jobs.tag_xmas = deep_clone(self.jobs.tag)
+	self.jobs.tag_xmas.variation = true
+	self.jobs.tag_xmas.chain = {
+		self.stages.tag_xmas
+	}
+	self.jobs.tag_wrapper = {}
+	self.jobs.tag_wrapper.name_id = "heist_tag"
+	self.jobs.tag_wrapper.briefing_id = "heist_tag_crimenet"
+	self.jobs.tag_wrapper.contact = "locke"
+	self.jobs.tag_wrapper.chain = {
+		{}
+	}
+	self.jobs.tag_wrapper.variation_wrapper = {
+		{
+			id = "tag",
+			name_id = "heist_variation_regular"
+		}
+	}
+	self.jobs.tag_wrapper.briefing_event = "Play_loc_tag_cbf_01"
+	self.jobs.tag_wrapper.crimenet_callouts = {
+		"Play_loc_tag_cnc_01"
+	}
+	self.jobs.tag_wrapper.crimenet_videos = {
+		"codex/locke1"
+	}
+	self.jobs.tag_wrapper.contract_visuals = {}
+	self.jobs.tag_wrapper.contract_visuals.preview_image = {
+		folder = "tag",
+		id = "tag"
+	}
 	self.stages.des = {
 		level_id = "des",
 		type = "d",
@@ -6197,6 +6364,46 @@ function NarrativeTweakData:init(tweak_data)
 		2020,
 		11,
 		11
+	}
+	self.stages.fex_xmas = {
+		dlc = "fex",
+		level_id = "fex_xmas",
+		type = "d",
+		type_id = "heist_type_assault",
+		mission_filter = {
+			1
+		}
+	}
+	self.jobs.fex_xmas = deep_clone(self.jobs.fex)
+	self.jobs.fex_xmas.variation = true
+	self.jobs.fex_xmas.chain = {
+		self.stages.fex_xmas
+	}
+	self.jobs.fex_wrapper = {}
+	self.jobs.fex_wrapper.name_id = "heist_fex"
+	self.jobs.fex_wrapper.briefing_id = "heist_fex_crimenet"
+	self.jobs.fex_wrapper.contact = "vlad"
+	self.jobs.fex_wrapper.chain = {
+		{}
+	}
+	self.jobs.fex_wrapper.dlc = "fex"
+	self.jobs.fex_wrapper.variation_wrapper = {
+		{
+			id = "fex",
+			name_id = "heist_variation_regular"
+		}
+	}
+	self.jobs.fex_wrapper.briefing_event = "Play_vld_fex_cbf_01"
+	self.jobs.fex_wrapper.crimenet_callouts = {
+		"Play_vld_fex_cnc_01"
+	}
+	self.jobs.fex_wrapper.crimenet_videos = {
+		"codex/vlad1"
+	}
+	self.jobs.fex_wrapper.contract_visuals = {}
+	self.jobs.fex_wrapper.contract_visuals.preview_image = {
+		folder = "fex",
+		id = "fex"
 	}
 	self.stages.chas = {
 		dlc = "chas",
@@ -7648,6 +7855,8 @@ function NarrativeTweakData:init(tweak_data)
 		"mia",
 		"gallery",
 		"hox",
+		"hox_xmas",
+		"hox_wrapper",
 		"hox_3",
 		"pines",
 		"cage",
@@ -7691,6 +7900,8 @@ function NarrativeTweakData:init(tweak_data)
 		"wwh",
 		"brb",
 		"tag",
+		"tag_xmas",
+		"tag_wrapper",
 		"des",
 		"nmh",
 		"sah",
@@ -7710,6 +7921,8 @@ function NarrativeTweakData:init(tweak_data)
 		"bex",
 		"pex",
 		"fex",
+		"fex_xmas",
+		"fex_wrapper",
 		"chas",
 		"sand",
 		"chca",
@@ -7797,6 +8010,22 @@ function NarrativeTweakData:set_job_wrappers()
 				end
 			end
 		end
+
+		local variation_wrapper = self.jobs[job_id].variation_wrapper
+
+		if variation_wrapper then
+			for _, wrapped_job in ipairs(variation_wrapper) do
+				if wrapped_job.id ~= job_id then
+					if self.jobs[wrapped_job.id].variation_wrapper then
+						Application:throw_exception("Can't wrap " .. tostring(wrapped_job.id) .. " into another wrapper.")
+					elseif self.jobs[wrapped_job.id].variation then
+						Application:throw_exception("The job " .. tostring(wrapped_job.id) .. " is already a variation ")
+					else
+						self.jobs[wrapped_job.id].variation = true
+					end
+				end
+			end
+		end
 	end
 end
 
@@ -7806,6 +8035,45 @@ end
 
 function NarrativeTweakData:is_wrapped_to_job(job_id)
 	return not not self.jobs[job_id] and not not self.jobs[job_id].wrapped_to_job
+end
+
+function NarrativeTweakData:has_variation_wrapper(job_id)
+	return not not self.jobs[job_id] and not not self.jobs[job_id].variation_wrapper
+end
+
+function NarrativeTweakData:is_variation(job_id)
+	return not not self.jobs[job_id] and not not self.jobs[job_id].variation
+end
+
+function NarrativeTweakData:get_job_variations(job_id)
+	local job_data = self:job_data(job_id, true)
+
+	if not job_data or not job_data.variation_wrapper then
+		return
+	end
+
+	local variations = {}
+
+	for _, job in ipairs(job_data.variation_wrapper) do
+		local job_tweak = tweak_data.narrative:job_data(job.id)
+		local enabled = true
+		local include_job = true
+
+		if job_tweak.dlc then
+			enabled = managers.dlc:is_dlc_unlocked(job_tweak.dlc)
+			include_job = not managers.dlc:should_hide_unavailable(job_tweak.dlc)
+		end
+
+		if include_job then
+			table.insert(variations, {
+				id = job.id,
+				name_id = job.name_id,
+				enabled = enabled
+			})
+		end
+	end
+
+	return variations
 end
 
 function NarrativeTweakData:get_jobs_index()

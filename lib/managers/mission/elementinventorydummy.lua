@@ -47,6 +47,10 @@ function ElementInventoryDummy:_spawn_weapon(category, slot, position, rotation)
 		return
 	end
 
+	if crafted.invalid_unusable then
+		return
+	end
+
 	self._factory_id = crafted.factory_id
 
 	self:assemble_weapon(crafted.factory_id, crafted.blueprint, position, rotation)
@@ -88,6 +92,10 @@ function ElementInventoryDummy:_spawn_mask(category, slot, position, rotation)
 	local crafted = category[slot]
 
 	if not crafted then
+		return
+	end
+
+	if not managers.blackmarket:crafted_mask_unlocked(slot) then
 		return
 	end
 

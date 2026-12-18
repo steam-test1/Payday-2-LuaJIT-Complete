@@ -339,6 +339,7 @@ function WeaponFactoryTweakData:init()
 	self:_init_dart()
 	self:_init_flun()
 	self:_init_bleckert()
+	self:_init_perry()
 	self:_init_legendary()
 	self:create_ammunition()
 	self:_init_cc_material_config()
@@ -1177,6 +1178,9 @@ function WeaponFactoryTweakData:_init_sights()
 			wpn_fps_sho_bleckert = {
 				translation = Vector3(0, -5.2, -1.2),
 				rotation = Rotation(-0.06, 0.32, 0)
+			},
+			wpn_fps_snp_perry = {
+				translation = Vector3(0, -10, -4.05)
 			}
 		},
 		forbids = {
@@ -2674,7 +2678,7 @@ function WeaponFactoryTweakData:_init_sights()
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_wa2000 = {
-				translation = Vector3(0, -10, 3.85),
+				translation = Vector3(0, -10, -2.26),
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_model70 = {
@@ -3024,7 +3028,7 @@ function WeaponFactoryTweakData:_init_sights()
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_wa2000 = {
-				translation = Vector3(0, -10, 3.95),
+				translation = Vector3(0, -10, -2.5),
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_model70 = {
@@ -3559,6 +3563,9 @@ function WeaponFactoryTweakData:_init_sights()
 			},
 			wpn_fps_snp_victor = {
 				translation = Vector3(0, -22, -1.05)
+			},
+			wpn_fps_snp_perry = {
+				translation = Vector3(0, -28, 0)
 			}
 		},
 		forbids = {
@@ -29018,6 +29025,20 @@ function WeaponFactoryTweakData:create_charms(tweak_data)
 			value = 1
 		}
 	}
+	weapon_charms.wpn_fps_upg_charm_agent = {
+		a_obj = "a_charm",
+		dlc = "xm26",
+		is_a_unlockable = true,
+		name_id = "bm_wp_upg_charm_agent",
+		texture_bundle_folder = "xm26",
+		third_unit = "units/pd2_dlc_xm26/weapons/wpn_fps_upg_charm/wpn_third_upg_charm_agent",
+		type = "charm",
+		unit = "units/pd2_dlc_xm26/weapons/wpn_fps_upg_charm/wpn_fps_upg_charm_agent",
+		pcs = {},
+		stats = {
+			value = 1
+		}
+	}
 
 	local weapon_exclude_list = {
 		"wpn_fps_bow_elastic",
@@ -54181,7 +54202,7 @@ function WeaponFactoryTweakData:_init_varmods()
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_wa2000 = {
-				translation = Vector3(0, -4, 0.75),
+				translation = Vector3(0, -4, 0.9),
 				rotation = Rotation(0, 0, 0)
 			},
 			wpn_fps_snp_model70 = {
@@ -68905,4 +68926,329 @@ function WeaponFactoryTweakData:_init_bleckert()
 	})
 	self.wpn_fps_sho_bleckert_npc = deep_clone(self.wpn_fps_sho_bleckert)
 	self.wpn_fps_sho_bleckert_npc.unit = self.wpn_fps_sho_bleckert_npc.unit .. "_npc"
+end
+
+function WeaponFactoryTweakData:_init_perry()
+	local path_to_fps = "units/pd2_dlc_xm26/weapons/wpn_fps_snp_perry_pts/"
+	local path_to_tps = "units/pd2_dlc_xm26/weapons/wpn_third_snp_perry_pts/"
+	local FALLOFF_TEMPLATE = WeaponFalloffTemplate.setup_weapon_falloff_templates()
+	local optics = {
+		"wpn_fps_upg_o_shortdot_vanilla",
+		"wpn_fps_upg_o_northtac",
+		"wpn_fps_upg_o_northtac_reddot",
+		"wpn_fps_upg_o_leupold",
+		"wpn_fps_upg_o_box",
+		"wpn_fps_upg_o_schmidt",
+		"wpn_fps_upg_o_schmidt_magnified",
+		"wpn_fps_upg_o_mbus_pro",
+		"wpn_fps_upg_o_specter",
+		"wpn_fps_upg_o_aimpoint",
+		"wpn_fps_upg_o_docter",
+		"wpn_fps_upg_o_eotech",
+		"wpn_fps_upg_o_t1micro",
+		"wpn_fps_upg_o_rx30",
+		"wpn_fps_upg_o_rx01",
+		"wpn_fps_upg_o_reflex",
+		"wpn_fps_upg_o_eotech_xps",
+		"wpn_fps_upg_o_cmore",
+		"wpn_fps_upg_o_aimpoint_2",
+		"wpn_fps_upg_o_acog",
+		"wpn_fps_upg_o_cs",
+		"wpn_fps_upg_o_spot",
+		"wpn_fps_upg_o_bmg",
+		"wpn_fps_upg_o_uh",
+		"wpn_fps_upg_o_fc1",
+		"wpn_fps_upg_o_tf90",
+		"wpn_fps_upg_o_poe",
+		"wpn_fps_upg_o_health",
+		"wpn_fps_upg_o_dardar",
+		"wpn_fps_upg_o_specter",
+		"wpn_fps_upg_o_specter_piggyback",
+		"wpn_fps_upg_o_cs",
+		"wpn_fps_upg_o_cs_piggyback",
+		"wpn_fps_upg_o_hamr",
+		"wpn_fps_upg_o_hamr_reddot",
+		"wpn_fps_upg_o_atibal",
+		"wpn_fps_upg_o_atibal_reddot"
+	}
+	local extras = {
+		"wpn_fps_upg_o_xpsg33_magnifier",
+		"wpn_fps_upg_o_sig",
+		"wpn_fps_upg_o_45iron",
+		"wpn_fps_upg_o_45steel",
+		"wpn_fps_upg_o_45rds",
+		"wpn_fps_upg_o_45rds_v2"
+	}
+	local gadgets_big = {
+		"wpn_fps_addon_ris",
+		"wpn_fps_upg_fl_ass_utg",
+		"wpn_fps_upg_fl_ass_smg_sho_surefire",
+		"wpn_fps_upg_fl_dbal_laser"
+	}
+	local gadgets_small = {
+		"wpn_fps_upg_fl_ass_smg_sho_peqbox",
+		"wpn_fps_upg_fl_ass_peq15",
+		"wpn_fps_upg_fl_ass_laser"
+	}
+
+	self.parts.wpn_fps_snp_perry_body_standard = {
+		a_obj = "a_body",
+		dlc = "xm26",
+		name_id = "bm_wp_perry_body_std",
+		texture_bundle_folder = "xm26",
+		type = "body",
+		unit = path_to_fps .. "bodies/wpn_fps_snp_perry_body_standard",
+		third_unit = path_to_tps .. "bodies/wpn_third_snp_perry_body_standard",
+		stats = {}
+	}
+	self.parts.wpn_fps_snp_perry_stock_wooden = {
+		a_obj = "a_s",
+		dlc = "xm26",
+		name_id = "bm_wp_perry_stock_wooden",
+		texture_bundle_folder = "xm26",
+		type = "stock",
+		unit = path_to_fps .. "stocks/wpn_fps_snp_perry_stock_standard",
+		third_unit = path_to_tps .. "stocks/wpn_third_snp_perry_stock_standard",
+		stats = {},
+		animations = {
+			fire = "recoil",
+			fire_steelsight = "recoil",
+			reload = "reload"
+		}
+	}
+	self.parts.wpn_fps_snp_perry_stock_plastic = deep_clone(self.parts.wpn_fps_snp_perry_stock_wooden)
+
+	local stock_plastic = self.parts.wpn_fps_snp_perry_stock_plastic
+
+	stock_plastic.pcs = {
+		10,
+		20,
+		30,
+		40
+	}
+	stock_plastic.name_id = "bm_wp_perry_stock_plastic"
+	stock_plastic.stats = {
+		concealment = 13,
+		spread = -4,
+		spread_moving = -4,
+		value = 4
+	}
+	stock_plastic.override = {
+		wpn_fps_snp_perry_barrel_short_supp = {
+			adds = {
+				"wpn_fps_snp_perry_ns_suppressor_plastic"
+			}
+		}
+	}
+	stock_plastic.unit = path_to_fps .. "stocks/wpn_fps_snp_perry_stock_plastic"
+	stock_plastic.third_unit = path_to_tps .. "stocks/wpn_third_snp_perry_stock_plastic"
+	self.parts.wpn_fps_snp_perry_barrel_short = {
+		a_obj = "a_b",
+		dlc = "xm26",
+		name_id = "bm_wp_perry_barrel_std",
+		texture_bundle_folder = "xm26",
+		type = "barrel",
+		unit = path_to_fps .. "barrels/wpn_fps_snp_perry_barrel_short",
+		third_unit = path_to_tps .. "barrels/wpn_third_snp_perry_barrel_short"
+	}
+	self.parts.wpn_fps_snp_perry_barrel_short_supp = {
+		a_obj = "a_b",
+		dlc = "xm26",
+		name_id = "bm_wp_perry_barrel_suppressed",
+		sub_type = "silencer",
+		texture_bundle_folder = "xm26",
+		type = "barrel",
+		pcs = {
+			10,
+			20,
+			30,
+			40
+		},
+		unit = path_to_fps .. "barrels/wpn_fps_snp_perry_barrel_short",
+		third_unit = path_to_tps .. "barrels/wpn_third_snp_perry_barrel_short",
+		adds = {
+			"wpn_fps_snp_perry_ns_suppressor"
+		},
+		stats = {
+			alert_size = 12,
+			concealment = -1,
+			damage = -3,
+			recoil = 1,
+			spread = -1,
+			spread_moving = 1,
+			suppression = 12,
+			value = 4
+		},
+		perks = {
+			"silencer"
+		},
+		sound_switch = {
+			suppressed = "suppressed_c"
+		}
+	}
+	self.parts.wpn_fps_snp_perry_barrel_long = {
+		a_obj = "a_b",
+		dlc = "xm26",
+		name_id = "bm_wp_perry_barrel_long",
+		texture_bundle_folder = "xm26",
+		type = "barrel",
+		pcs = {
+			10,
+			20,
+			30,
+			40
+		},
+		unit = path_to_fps .. "barrels/wpn_fps_snp_perry_barrel_long",
+		third_unit = path_to_tps .. "barrels/wpn_third_snp_perry_barrel_long",
+		stats = {
+			concealment = -3,
+			spread = 3,
+			spread_moving = -2,
+			value = 4
+		}
+	}
+	self.parts.wpn_fps_snp_perry_ns_suppressor = {
+		a_obj = "a_ns",
+		dlc = "xm26",
+		name_id = "bm_wp_UNNAMED",
+		texture_bundle_folder = "xm26",
+		type = "barrel_ext",
+		pcs = {},
+		unit = path_to_fps .. "barrel_extensions/wpn_fps_snp_perry_ns_suppressor",
+		third_unit = path_to_tps .. "barrel_extensions/wpn_third_snp_perry_ns_suppressor"
+	}
+	self.parts.wpn_fps_snp_perry_ns_suppressor_plastic = deep_clone(self.parts.wpn_fps_snp_perry_ns_suppressor)
+
+	local barrel_ext_supp_plastic = self.parts.wpn_fps_snp_perry_ns_suppressor_plastic
+
+	barrel_ext_supp_plastic.visibility = {
+		{
+			objects = {
+				g_wpn_fps_snp_perry_ns_sleeve = true,
+				g_wpn_fps_snp_perry_ns_suppressor = true
+			}
+		}
+	}
+	self.parts.wpn_fps_snp_perry_extra_mount = {
+		a_obj = "a_o",
+		name_id = "bm_wp_UNNAMED",
+		texture_bundle_folder = "xm26",
+		type = "extra",
+		pcs = {},
+		unit = path_to_fps .. "extras/wpn_fps_snp_perry_extra_mount",
+		third_unit = path_to_tps .. "extras/wpn_third_snp_perry_extra_mount",
+		stance_mod = {
+			wpn_fps_snp_perry = {
+				translation = Vector3(0, 13.5, -6.55),
+				rotation = Rotation(0, 0, 0)
+			}
+		}
+	}
+	self.parts.wpn_fps_snp_perry_magazine_standard = {
+		a_obj = "a_m",
+		dlc = "xm26",
+		name_id = "bm_wp_m14_m_standard",
+		texture_bundle_folder = "xm26",
+		type = "magazine",
+		unit = path_to_fps .. "magazines/wpn_fps_snp_perry_magazine_standard",
+		third_unit = path_to_tps .. "magazines/wpn_third_snp_perry_magazine_standard",
+		bullet_objects = {
+			amount = 3,
+			prefix = "g_wpn_fps_snp_perry_m_bullet_"
+		},
+		stats = {
+			value = 1
+		},
+		animations = {
+			fire = "recoil",
+			fire_steelsight = "recoil",
+			reload = "reload",
+			reload_not_empty = "reload_not_empty"
+		}
+	}
+	self.parts.wpn_fps_snp_perry_iron_sight = {
+		a_obj = "a_o",
+		name_id = "bm_wp_model70_iron_sight",
+		texture_bundle_folder = "xm26",
+		third_unit = "units/payday2/weapons/wpn_upg_dummy/wpn_upg_dummy",
+		type = "sight",
+		unit = "units/payday2/weapons/wpn_upg_dummy/wpn_upg_dummy",
+		pcs = {
+			10,
+			20,
+			30,
+			40
+		},
+		stats = {
+			concealment = 2,
+			recoil = -1,
+			value = 1,
+			zoom = 2
+		},
+		stance_mod = {
+			wpn_fps_snp_perry = {
+				translation = Vector3(0, 1.5, -0.14),
+				rotation = Rotation(0, 0.5, 0)
+			}
+		}
+	}
+	self.parts.wpn_fps_snp_perry_iron_sight.forbids = table.list_add(self.parts.wpn_fps_snp_mosin_iron_sight.forbids, {
+		"wpn_fps_snp_perry_extra_mount"
+	})
+	self.wpn_fps_snp_perry = {
+		unit = "units/pd2_dlc_xm26/weapons/wpn_fps_snp_perry/wpn_fps_snp_perry",
+		optional_types = {
+			"body",
+			"gadget",
+			"barrel",
+			"stock",
+			"sight"
+		},
+		default_blueprint = {
+			"wpn_fps_snp_perry_body_standard",
+			"wpn_fps_snp_perry_stock_wooden",
+			"wpn_fps_snp_perry_barrel_short",
+			"wpn_fps_snp_perry_magazine_standard",
+			"wpn_fps_upg_o_shortdot_vanilla"
+		},
+		forbids = {
+			"wpn_fps_addon_ris"
+		},
+		adds = {},
+		stance_mod = {},
+		override = {}
+	}
+
+	for _, item in ipairs(optics) do
+		if not self.wpn_fps_snp_perry.override[item] then
+			self.wpn_fps_snp_perry.override[item] = {
+				a_obj = "a_o"
+			}
+		end
+
+		if not self.wpn_fps_snp_perry.adds[item] then
+			self.wpn_fps_snp_perry.adds[item] = {
+				"wpn_fps_snp_perry_extra_mount"
+			}
+		end
+
+		if self.parts[item] and self.parts[item].stance_mod then
+			self.parts[item].stance_mod.wpn_fps_snp_perry = deep_clone(self.parts[item].stance_mod.wpn_fps_snp_wa2000)
+		end
+	end
+
+	for _, item in ipairs(extras) do
+		if self.parts[item] and self.parts[item].stance_mod then
+			self.parts[item].stance_mod.wpn_fps_snp_perry = deep_clone(self.parts[item].stance_mod.wpn_fps_snp_wa2000)
+		end
+	end
+
+	self.wpn_fps_snp_perry.uses_parts = table.list_add(self.wpn_fps_snp_perry.default_blueprint, optics, extras, gadgets_big, gadgets_small, {
+		"wpn_fps_snp_perry_stock_plastic",
+		"wpn_fps_snp_perry_barrel_long",
+		"wpn_fps_snp_perry_barrel_short_supp",
+		"wpn_fps_snp_perry_iron_sight"
+	})
+	self.wpn_fps_snp_perry_npc = deep_clone(self.wpn_fps_snp_perry)
+	self.wpn_fps_snp_perry_npc.unit = self.wpn_fps_snp_perry_npc.unit .. "_npc"
 end

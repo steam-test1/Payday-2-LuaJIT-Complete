@@ -3103,6 +3103,11 @@ function DLCTweakData:init_generated()
 	self.xm25_bundle.content = {}
 	self.xm25_bundle.content.loot_global_value = "xm25"
 	self.xm25_bundle.content.loot_drops = {}
+	self.xm26_bundle = {}
+	self.xm26_bundle.free = true
+	self.xm26_bundle.content = {}
+	self.xm26_bundle.content.loot_global_value = "xm26"
+	self.xm26_bundle.content.loot_drops = {}
 	self.xmn_bundle = {}
 	self.xmn_bundle.free = true
 	self.xmn_bundle.content = {}

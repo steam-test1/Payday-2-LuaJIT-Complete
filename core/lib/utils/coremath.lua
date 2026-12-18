@@ -478,7 +478,7 @@ function math.distance_to_line(l1, l2, p)
 	mvec3_set(tmp_vec1, closest_point)
 	mvec3_sub(tmp_vec1, p)
 
-	return tmp_vec2:length(), closest_point
+	return tmp_vec1:length(), closest_point
 end
 
 function math.limitangle(angle)

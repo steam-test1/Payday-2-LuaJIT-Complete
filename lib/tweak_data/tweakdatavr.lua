@@ -1478,6 +1478,10 @@ function TweakDataVR:init(tweak_data)
 			position = Vector3(0, 3, 5),
 			rotation = Rotation(88, 100, 28)
 		},
+		perry = {
+			position = Vector3(0, 3, 5),
+			rotation = Rotation(88, 100, 28)
+		},
 		hk21 = {
 			position = Vector3(12, 0, 0)
 		},
@@ -1856,6 +1860,10 @@ function TweakDataVR:init(tweak_data)
 			victor = {
 				grip = "idle_wpn",
 				position = Vector3(0, 26.5, 2)
+			},
+			perry = {
+				grip = "idle_wpn",
+				position = Vector3(-1, 15, 0)
 			},
 			olympic = {
 				grip = "idle_wpn",
@@ -5365,6 +5373,42 @@ function TweakDataVR:init(tweak_data)
 							}
 						}
 					}
+				}
+			}
+		},
+		perry = {
+			start = {
+				{
+					sound = "wp_perry_reload_mag_out",
+					time = 0
+				},
+				{
+					drop_mag = true,
+					time = 0.05,
+					visible = false,
+					pos = Vector3(0, 5, -20),
+					rot = Rotation(0, 30, 0)
+				}
+			},
+			finish = {
+				{
+					sound = "wp_perry_reload_mag_in",
+					time = 0,
+					visible = true,
+					pos = Vector3(0, 0, -20)
+				},
+				{
+					time = 0.1,
+					pos = Vector3(0, 0, -4.5)
+				},
+				{
+					time = 0.56,
+					pos = Vector3(0, 0, -4)
+				},
+				{
+					sound = "wp_perry_reload_push_bolt",
+					time = 0.62,
+					pos = Vector3()
 				}
 			}
 		},

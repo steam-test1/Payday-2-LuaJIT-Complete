@@ -183,10 +183,11 @@ function UpgradesTweakData:_init_pd2_values()
 	self.taser_malfunction_min = 5
 	self.taser_malfunction_max = 30
 	self.counter_taser_damage = 0.5
+	self.morale_boost_range = 900
 	self.morale_boost_speed_bonus = 1.2
+	self.morale_boost_reload_speed_bonus = 1.2
 	self.morale_boost_suppression_resistance = 1
 	self.morale_boost_time = 10
-	self.morale_boost_reload_speed_bonus = 1.2
 	self.morale_boost_base_cooldown = 3.5
 	self.max_weapon_dmg_mul_stacks = 4
 	self.max_melee_weapon_dmg_mul_stacks = 1
@@ -4983,7 +4984,8 @@ function UpgradesTweakData:init(tweak_data)
 		upgrades = {
 			"rep_upgrade1",
 			"cutters",
-			"shawn"
+			"shawn",
+			"no69"
 		}
 	}
 	self.level_tree[12] = {
@@ -5303,7 +5305,8 @@ function UpgradesTweakData:init(tweak_data)
 			"wing",
 			"judge",
 			"x_judge",
-			"r93"
+			"r93",
+			"perry"
 		}
 	}
 	self.level_tree[36] = {
@@ -5900,6 +5903,7 @@ function UpgradesTweakData:init(tweak_data)
 	self:_dart_weapon_definitions()
 	self:_flun_weapon_definitions()
 	self:_bleckert_weapon_definitions()
+	self:_perry_definitions()
 	self:_melee_weapon_definitions()
 	self:_grenades_definitions()
 	self:_carry_definitions()
@@ -12470,6 +12474,9 @@ function UpgradesTweakData:_grenades_definitions()
 		category = "grenade",
 		dlc = "esp"
 	}
+	self.definitions.no69 = {
+		category = "grenade"
+	}
 end
 
 function UpgradesTweakData:_weapon_definitions()
@@ -14188,7 +14195,7 @@ function UpgradesTweakData:mrwi_deck9_options()
 	local d7_dodge_chance = self.values.player.tier_dodge_chance[1] * 100
 	local d7_targeting_reduction = (1 - self.values.player.stand_still_crouch_camouflage_bonus[3]) * 100
 	local d7_pager_speed_multiplier = (1 - self.values.player.alarm_pager_speed_multiplier[1]) * 100
-	local d8_damage_reduction = (1 - self.values.temporary.dmg_dampener_close_contact[2][1]) * 100
+	local d8_damage_reduction = (1 - self.values.temporary.dmg_dampener_close_contact[3][1]) * 100
 	local d11_hot_data = self.damage_to_hot_data
 	local d11_healing = self.values.player.damage_to_hot[2] * 10
 	local d11_health_multiplier = (self.values.player.passive_health_multiplier[2] - 1) * 100
@@ -16990,5 +16997,14 @@ function UpgradesTweakData:_bleckert_weapon_definitions()
 		dlc = "auc",
 		factory_id = "wpn_fps_sho_bleckert",
 		weapon_id = "bleckert"
+	}
+end
+
+function UpgradesTweakData:_perry_definitions()
+	self.definitions.perry = {
+		category = "weapon",
+		dlc = "xm26",
+		factory_id = "wpn_fps_snp_perry",
+		weapon_id = "perry"
 	}
 end

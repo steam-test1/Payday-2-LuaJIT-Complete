@@ -895,6 +895,9 @@ function LevelsTweakData:init()
 		old_hoxton = true
 	}
 	self.hox_1.ai_group_type = america
+	self.hox_1_xmas = deep_clone(self.hox_1)
+	self.hox_1_xmas.world_name = "narratives/dentist/hox/stage_1_xmn"
+	self.hox_1_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_1_xmn_df"
 	self.hox_2 = {}
 	self.hox_2.name_id = "heist_hox_2_hl"
 	self.hox_2.briefing_id = "heist_hox_2_briefing"
@@ -911,6 +914,9 @@ function LevelsTweakData:init()
 	}
 	self.hox_2.ai_group_type = america
 	self.hox_2.load_screen = "guis/dlcs/pic/textures/loading/job_breakout_02"
+	self.hox_2_xmas = deep_clone(self.hox_2)
+	self.hox_2_xmas.world_name = "narratives/dentist/hox/stage_2_xmn"
+	self.hox_2_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_hox_2_xmn_df"
 	self.pines = {}
 	self.pines.name_id = "heist_pines_hl"
 	self.pines.briefing_id = "heist_pines_briefing"
@@ -1608,6 +1614,12 @@ function LevelsTweakData:init()
 	self.tag.narrator = "locke"
 	self.tag.ghost_required = true
 	self.tag.load_screen = "guis/dlcs/tag/textures/loading/job_tag_df"
+	self.tag_xmas = deep_clone(self.tag)
+	self.tag_xmas.world_name = "narratives/locke/tag_xmn"
+	self.tag_xmas.load_screen = "guis/dlcs/xmn/textures/loading/job_tag_xmn_df"
+	self.tag_xmas.music_overrides = {
+		music_tag = "music_xmn"
+	}
 	self.des = {}
 	self.des.name_id = "heist_des_hl"
 	self.des.briefing_id = "heist_des_briefing"
@@ -1974,6 +1986,9 @@ function LevelsTweakData:init()
 	self.fex.ghost_bonus = 0.15
 	self.fex.load_screen = "guis/dlcs/fex/textures/loading/job_fex_01_df"
 	self.fex.teams = deep_clone(self.pex.teams)
+	self.fex_xmas = deep_clone(self.fex)
+	self.fex_xmas.world_name = "narratives/vlad/fex_xmas"
+	self.fex_xmas.load_screen = "guis/dlcs/fex/textures/loading/job_fex_01_df"
 	self.chas = {}
 	self.chas.name_id = "heist_chas_hl"
 	self.chas.briefing_id = "heist_chas_briefing"
@@ -2226,6 +2241,7 @@ function LevelsTweakData:init()
 		"arm_for",
 		"family",
 		"big",
+		"roberts",
 		"mia_1",
 		"mia_2",
 		"mia2_new",
@@ -2233,6 +2249,8 @@ function LevelsTweakData:init()
 		"gallery",
 		"hox_1",
 		"hox_2",
+		"hox_1_xmas",
+		"hox_2_xmas",
 		"pines",
 		"cage",
 		"hox_3",
@@ -2283,6 +2301,7 @@ function LevelsTweakData:init()
 		"wwh",
 		"brb",
 		"tag",
+		"tag_xmas",
 		"des",
 		"nmh",
 		"sah",
@@ -2302,6 +2321,7 @@ function LevelsTweakData:init()
 		"bex",
 		"pex",
 		"fex",
+		"fex_xmas",
 		"chas",
 		"sand",
 		"chca",
@@ -2312,9 +2332,6 @@ function LevelsTweakData:init()
 		"deep",
 		"auc"
 	}
-
-	table.insert(self._level_index, "roberts")
-
 	self.escape_levels = {
 		"escape_cafe",
 		"escape_park",

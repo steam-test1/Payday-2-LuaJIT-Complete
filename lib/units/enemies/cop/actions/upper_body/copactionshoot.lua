@@ -60,6 +60,10 @@ function CopActionShoot:init(action_desc, common_data)
 		return false
 	end
 
+	if common_data.ext_anim.reload then
+		self._looped_expire_t = action_desc.looped_reload_expire_t
+	end
+
 	local preset_name = self._ext_anim.base_aim_ik or "spine"
 	local preset_data = self._ik_presets[preset_name]
 
@@ -303,7 +307,7 @@ function CopActionShoot:save(save_data)
 	save_data.body_part = 3
 end
 
-function CopActionShoot:on_exit()
+function CopActionShoot:on_exit(new_action_desc)
 	if Network:is_server() then
 		self._ext_movement:set_stance("hos")
 	end
@@ -315,6 +319,14 @@ function CopActionShoot:on_exit()
 	if self._autofiring then
 		self._weapon_base:stop_autofire()
 		self._ext_movement:play_redirect("up_idle")
+	end
+
+	if self._looped_expire_t and self._ext_anim.reload then
+		if new_action_desc and new_action_desc.type == "reload" then
+			new_action_desc.looped_reload_expire_t = self._looped_expire_t
+		else
+			self._ext_movement:play_redirect("reload_looped_exit")
+		end
 	end
 
 	if Network:is_server() then
@@ -335,9 +347,7 @@ function CopActionShoot:on_exit()
 end
 
 function CopActionShoot:on_looped_reload_looping()
-	if self._looped_expire_time then
-		self._looped_expire_t = TimerManager:game():time() + self._looped_expire_time
-	end
+	CopActionReload.on_looped_reload_looping(self)
 end
 
 function CopActionShoot:update(t)

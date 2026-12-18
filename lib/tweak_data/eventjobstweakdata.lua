@@ -7,6 +7,7 @@ function EventJobsTweakData:init(tweak_data)
 	self:_init_pda9_challenges(tweak_data)
 	self:_init_cg22_challenges(tweak_data)
 	self:_init_pda10_challenges(tweak_data)
+	self:_init_xm26_challenges(tweak_data)
 	self:_init_community_challenges(tweak_data)
 
 	self.event_info = {
@@ -1157,6 +1158,29 @@ function EventJobsTweakData:_init_pda10_challenges(tweak_data)
 					"sneak_suit",
 					"camo"
 				}
+			}
+		}
+	})
+end
+
+function EventJobsTweakData:_init_xm26_challenges(tweak_data)
+	table.insert(self.challenges, {
+		desc_id = "menu_xm26_1_desc",
+		id = "xm26_1",
+		locked_id = "bm_menu_locked_xm_26_1",
+		name_id = "menu_xm26_1",
+		reward_id = "menu_xm26_1_reward",
+		show_progress = true,
+		objectives = {
+			tweak_data.safehouse:_progress("xm26_personal_1", 104, {
+				desc_id = "menu_xm26_personal_1_desc",
+				name_id = "menu_xm26_personal_1"
+			})
+		},
+		rewards = {
+			{
+				item_entry = "wpn_fps_upg_charm_agent",
+				type_items = "weapon_mods"
 			}
 		}
 	})

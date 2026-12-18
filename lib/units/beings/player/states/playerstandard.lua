@@ -1419,6 +1419,9 @@ function PlayerStandard:_start_action_steelsight(t, gadget_state)
 		weap_base:play_tweak_data_sound("enter_steelsight")
 	end
 
+	self._equipped_unit:base():tweak_data_anim_stop("steelsight_exit")
+	self._equipped_unit:base():tweak_data_anim_play("steelsight_enter")
+
 	if weap_base:weapon_tweak_data().animations.has_steelsight_stance then
 		self:_need_to_play_idle_redirect()
 
@@ -1450,6 +1453,8 @@ function PlayerStandard:_end_action_steelsight(t)
 	local weap_base = self._equipped_unit:base()
 
 	weap_base:play_tweak_data_sound("leave_steelsight")
+	self._equipped_unit:base():tweak_data_anim_stop("steelsight_enter")
+	self._equipped_unit:base():tweak_data_anim_play("steelsight_exit")
 
 	if weap_base:weapon_tweak_data().animations.has_steelsight_stance then
 		self:_need_to_play_idle_redirect()
@@ -5916,6 +5921,13 @@ end
 function PlayerStandard:set_night_vision_state(state)
 	local mask_id = managers.blackmarket:equipped_mask().mask_id
 	local mask_tweak = tweak_data.blackmarket.masks[mask_id]
+
+	if not mask_tweak then
+		Application:error("[PlayerStandard:set_night_vision_state] Tried to read tweakdata of a non-existing mask", mask_id)
+
+		return
+	end
+
 	local night_vision = mask_tweak.night_vision
 
 	if not night_vision or not not self._state_data.night_vision_active == state then

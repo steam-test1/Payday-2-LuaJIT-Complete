@@ -261,6 +261,10 @@ function MenuCallbackHandler:got_new_lootdrop()
 	return managers.blackmarket and managers.blackmarket:got_any_new_drop()
 end
 
+function MenuCallbackHandler:got_any_mod_update()
+	return managers.modworkshop and managers.modworkshop:got_any_mod_update()
+end
+
 function MenuCallbackHandler:is_new_player_story_glow()
 	return managers.experience:current_level() <= tweak_data.story.main_menu_glow_level_limit and not (managers.experience:current_rank() > 0)
 end

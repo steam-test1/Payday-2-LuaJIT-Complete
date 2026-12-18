@@ -17,7 +17,7 @@ function ModWorkshopHighlightedModsPage:search_mods(keep_page)
 		highlighted_only = true,
 		page = self._page,
 		limit = self.MODS_LIMIT,
-		query = self._searchbox.text:text(),
+		query = self._query,
 		mod_types = self.MOD_TYPES,
 		blocked_tags = self.BLOCKED_TAGS
 	}, callback(self, self, "_on_mods_loaded"), function(res, mod_id, texture)

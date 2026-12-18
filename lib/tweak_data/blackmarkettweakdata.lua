@@ -75,10 +75,6 @@ function BlackMarketTweakData:_add_desc_from_name_macro(tweak_data)
 		if data.name_id and not data.desc_id then
 			data.desc_id = tostring(data.name_id) .. "_desc"
 		end
-
-		if not data.name_id then
-			-- Nothing
-		end
 	end
 end
 
@@ -536,7 +532,7 @@ end
 function BlackMarketTweakData:_init_cash()
 	self.cash = {}
 	self.cash.cash10 = {}
-	self.cash.cash10.name_id = "bm_csh_cash10"
+	self.cash.cash10.name_id = "menu_cash_spending"
 	self.cash.cash10.value_id = "cash10"
 	self.cash.cash10.multiplier = 1
 	self.cash.cash10.pcs = {
@@ -544,7 +540,7 @@ function BlackMarketTweakData:_init_cash()
 		40
 	}
 	self.cash.cash20 = {}
-	self.cash.cash20.name_id = "bm_csh_cash20"
+	self.cash.cash20.name_id = "menu_cash_spending"
 	self.cash.cash20.value_id = "cash20"
 	self.cash.cash20.multiplier = 1
 	self.cash.cash20.pcs = {
@@ -552,7 +548,7 @@ function BlackMarketTweakData:_init_cash()
 		40
 	}
 	self.cash.cash30 = {}
-	self.cash.cash30.name_id = "bm_csh_cash30"
+	self.cash.cash30.name_id = "menu_cash_spending"
 	self.cash.cash30.multiplier = 1
 	self.cash.cash30.value_id = "cash30"
 	self.cash.cash30.pcs = {
@@ -560,7 +556,7 @@ function BlackMarketTweakData:_init_cash()
 		40
 	}
 	self.cash.cash40 = {}
-	self.cash.cash40.name_id = "bm_csh_cash40"
+	self.cash.cash40.name_id = "menu_cash_spending"
 	self.cash.cash40.multiplier = 1
 	self.cash.cash40.value_id = "cash40"
 	self.cash.cash40.pcs = {
@@ -569,7 +565,7 @@ function BlackMarketTweakData:_init_cash()
 		40
 	}
 	self.cash.cash50 = {}
-	self.cash.cash50.name_id = "bm_csh_cash50"
+	self.cash.cash50.name_id = "menu_cash_spending"
 	self.cash.cash50.multiplier = 1
 	self.cash.cash50.value_id = "cash50"
 	self.cash.cash50.pcs = {
@@ -578,7 +574,7 @@ function BlackMarketTweakData:_init_cash()
 		50
 	}
 	self.cash.cash60 = {}
-	self.cash.cash60.name_id = "bm_csh_cash60"
+	self.cash.cash60.name_id = "menu_cash_spending"
 	self.cash.cash60.value_id = "cash60"
 	self.cash.cash60.multiplier = 1
 	self.cash.cash60.pcs = {
@@ -587,7 +583,7 @@ function BlackMarketTweakData:_init_cash()
 		60
 	}
 	self.cash.cash70 = {}
-	self.cash.cash70.name_id = "bm_csh_cash70"
+	self.cash.cash70.name_id = "menu_cash_spending"
 	self.cash.cash70.value_id = "cash70"
 	self.cash.cash70.multiplier = 1
 	self.cash.cash70.pcs = {
@@ -596,7 +592,7 @@ function BlackMarketTweakData:_init_cash()
 		70
 	}
 	self.cash.cash80 = {}
-	self.cash.cash80.name_id = "bm_csh_cash80"
+	self.cash.cash80.name_id = "menu_cash_spending"
 	self.cash.cash80.value_id = "cash80"
 	self.cash.cash80.multiplier = 1
 	self.cash.cash80.pcs = {
@@ -605,7 +601,7 @@ function BlackMarketTweakData:_init_cash()
 		80
 	}
 	self.cash.cash90 = {}
-	self.cash.cash90.name_id = "bm_csh_cash90"
+	self.cash.cash90.name_id = "menu_cash_spending"
 	self.cash.cash90.value_id = "cash90"
 	self.cash.cash90.multiplier = 1
 	self.cash.cash90.pcs = {
@@ -614,7 +610,7 @@ function BlackMarketTweakData:_init_cash()
 		90
 	}
 	self.cash.cash100 = {}
-	self.cash.cash100.name_id = "bm_csh_cash100"
+	self.cash.cash100.name_id = "menu_cash_spending"
 	self.cash.cash100.value_id = "cash100"
 	self.cash.cash100.multiplier = 1
 	self.cash.cash100.pcs = {
@@ -623,14 +619,14 @@ function BlackMarketTweakData:_init_cash()
 		100
 	}
 	self.cash.cash_preorder = {}
-	self.cash.cash_preorder.name_id = "bm_csh_cash_preorder"
+	self.cash.cash_preorder.name_id = "menu_cash_spending"
 	self.cash.cash_preorder.value_id = "cash_preorder"
 	self.cash.cash_preorder.multiplier = 1.2
 	self.cash.cash_preorder.dlc = "preorder"
 
 	if is_nextgen_console then
 		self.cash.xone_bonus = {}
-		self.cash.xone_bonus.name_id = "bm_csh_cash_xone"
+		self.cash.xone_bonus.name_id = "menu_cash_spending"
 		self.cash.xone_bonus.value_id = "xone_bonus"
 		self.cash.xone_bonus.multiplier = 1
 	end
@@ -639,7 +635,7 @@ end
 function BlackMarketTweakData:_init_xp()
 	self.xp = {}
 	self.xp.xp10 = {}
-	self.xp.xp10.name_id = "bm_exp_xp10"
+	self.xp.xp10.name_id = "bm_challenge_xp_reward"
 	self.xp.xp10.value_id = "xp10"
 	self.xp.xp10.multiplier = 1
 	self.xp.xp10.pcs = {
@@ -647,7 +643,7 @@ function BlackMarketTweakData:_init_xp()
 		40
 	}
 	self.xp.xp15 = {}
-	self.xp.xp15.name_id = "bm_exp_xp15"
+	self.xp.xp15.name_id = "bm_challenge_xp_reward"
 	self.xp.xp15.value_id = "xp15"
 	self.xp.xp15.multiplier = 1
 	self.xp.xp15.pcs = {
@@ -655,7 +651,7 @@ function BlackMarketTweakData:_init_xp()
 		40
 	}
 	self.xp.xp20 = {}
-	self.xp.xp20.name_id = "bm_exp_xp20"
+	self.xp.xp20.name_id = "bm_challenge_xp_reward"
 	self.xp.xp20.value_id = "xp20"
 	self.xp.xp20.multiplier = 1
 	self.xp.xp20.pcs = {
@@ -663,7 +659,7 @@ function BlackMarketTweakData:_init_xp()
 		40
 	}
 	self.xp.xp30 = {}
-	self.xp.xp30.name_id = "bm_exp_xp30"
+	self.xp.xp30.name_id = "bm_challenge_xp_reward"
 	self.xp.xp30.multiplier = 1
 	self.xp.xp30.value_id = "xp30"
 	self.xp.xp30.pcs = {
@@ -671,7 +667,7 @@ function BlackMarketTweakData:_init_xp()
 		40
 	}
 	self.xp.xp40 = {}
-	self.xp.xp40.name_id = "bm_exp_xp40"
+	self.xp.xp40.name_id = "bm_challenge_xp_reward"
 	self.xp.xp40.multiplier = 1
 	self.xp.xp40.value_id = "xp40"
 	self.xp.xp40.pcs = {
@@ -680,7 +676,7 @@ function BlackMarketTweakData:_init_xp()
 		40
 	}
 	self.xp.xp50 = {}
-	self.xp.xp50.name_id = "bm_exp_xp50"
+	self.xp.xp50.name_id = "bm_challenge_xp_reward"
 	self.xp.xp50.multiplier = 1
 	self.xp.xp50.value_id = "xp50"
 	self.xp.xp50.pcs = {
@@ -689,7 +685,7 @@ function BlackMarketTweakData:_init_xp()
 		50
 	}
 	self.xp.xp60 = {}
-	self.xp.xp60.name_id = "bm_exp_xp60"
+	self.xp.xp60.name_id = "bm_challenge_xp_reward"
 	self.xp.xp60.value_id = "xp60"
 	self.xp.xp60.multiplier = 1
 	self.xp.xp60.pcs = {
@@ -698,7 +694,7 @@ function BlackMarketTweakData:_init_xp()
 		60
 	}
 	self.xp.xp70 = {}
-	self.xp.xp70.name_id = "bm_exp_xp70"
+	self.xp.xp70.name_id = "bm_challenge_xp_reward"
 	self.xp.xp70.value_id = "xp70"
 	self.xp.xp70.multiplier = 1
 	self.xp.xp70.pcs = {
@@ -707,7 +703,7 @@ function BlackMarketTweakData:_init_xp()
 		70
 	}
 	self.xp.xp80 = {}
-	self.xp.xp80.name_id = "bm_exp_xp80"
+	self.xp.xp80.name_id = "bm_challenge_xp_reward"
 	self.xp.xp80.value_id = "xp80"
 	self.xp.xp80.multiplier = 1
 	self.xp.xp80.pcs = {
@@ -716,7 +712,7 @@ function BlackMarketTweakData:_init_xp()
 		80
 	}
 	self.xp.xp90 = {}
-	self.xp.xp90.name_id = "bm_exp_xp90"
+	self.xp.xp90.name_id = "bm_challenge_xp_reward"
 	self.xp.xp90.value_id = "xp90"
 	self.xp.xp90.multiplier = 1
 	self.xp.xp90.pcs = {
@@ -725,7 +721,7 @@ function BlackMarketTweakData:_init_xp()
 		90
 	}
 	self.xp.xp100 = {}
-	self.xp.xp100.name_id = "bm_exp_xp100"
+	self.xp.xp100.name_id = "bm_challenge_xp_reward"
 	self.xp.xp100.value_id = "xp100"
 	self.xp.xp100.multiplier = 1
 	self.xp.xp100.pcs = {

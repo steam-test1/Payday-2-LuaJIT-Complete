@@ -75,6 +75,7 @@ function StatisticsTweakData:statistics_table()
 
 			allow_job = not job_tweak.competitive and allow_job
 			allow_job = not job_tweak.job_wrapper and allow_job
+			allow_job = not job_tweak.variation_wrapper and allow_job
 			allow_job = not job_tweak.hidden and allow_job
 			allow_job = not job_tweak.ignore_statistics and allow_job
 			allow_job = (not contact_tweak or not contact_tweak.ignore_statistics) and allow_job
@@ -225,7 +226,8 @@ function StatisticsTweakData:statistics_table()
 		"marshal_shield",
 		"marshal_shield_break",
 		"piggydozer",
-		"lead_curator"
+		"lead_curator",
+		"auctioneer_boss"
 	}
 	local armor_list = {
 		"level_1",
@@ -270,7 +272,8 @@ function StatisticsTweakData:statistics_table()
 		"bodybags_bag",
 		"armor_kit",
 		"sentry_gun_silent",
-		"grenade_crate"
+		"grenade_crate",
+		"spy_camera"
 	}
 
 	if not self._suit_list then

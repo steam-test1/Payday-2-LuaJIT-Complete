@@ -1,4 +1,5 @@
 GageAssignmentManager = GageAssignmentManager or class()
+GageAssignmentManager.SAVE_DATA_VERSION = 2
 
 function GageAssignmentManager:init()
 	self:_setup()
@@ -20,6 +21,10 @@ function GageAssignmentManager:_setup()
 	end
 
 	self._global = Global.gage_assignment
+end
+
+function GageAssignmentManager:can_progress()
+	return managers.dlc:is_dlc_unlocked("gage_pack_jobs")
 end
 
 function GageAssignmentManager:_setup_assignments()
@@ -592,17 +597,17 @@ function GageAssignmentManager:visit_gage_crimenet()
 	self._global.visited_gage_crimenet = true
 end
 
-function GageAssignmentManager:sync_save(data)
-	data.GageAssignmentManager = {
+function GageAssignmentManager:sync_save(cache)
+	cache.GageAssignmentManager = {
 		active = self._active_assignments,
 		progressed = self._progressed_assignments
 	}
 end
 
-function GageAssignmentManager:sync_load(data)
-	if data.GageAssignmentManager then
-		self._active_assignments = data.GageAssignmentManager.active
-		self._progressed_assignments = data.GageAssignmentManager.progressed
+function GageAssignmentManager:sync_load(cache)
+	if cache.GageAssignmentManager then
+		self._active_assignments = cache.GageAssignmentManager.active
+		self._progressed_assignments = cache.GageAssignmentManager.progressed
 
 		if self._progressed_assignments then
 			local max_units = self._tweak_data:get_num_assignment_units()
@@ -623,19 +628,25 @@ function GageAssignmentManager:sync_load(data)
 	end
 end
 
-function GageAssignmentManager:save(data)
+function GageAssignmentManager:save(cache)
+	Application:debug("[GageAssignmentManager:save] has cache:", not not cache)
+
 	local save_data = {}
 
 	save_data.active_assignments = deep_clone(self._global.active_assignments)
 	save_data.completed_assignments = deep_clone(self._global.completed_assignments)
 	save_data.visited_gage_crimenet = self._global.visited_gage_crimenet or false
 	save_data.dialog_params = self._global.dialog_params
-	data.gage_assignment = save_data
+	cache.gage_assignment = save_data
 end
 
-function GageAssignmentManager:load(data, version)
-	if data.gage_assignment then
-		Global.gage_assignment = data.gage_assignment
+function GageAssignmentManager:load(cache, version)
+	Application:debug("[GageAssignmentManager:load] has cache:", not not cache.gage_assignment, version)
+
+	local state = cache.gage_assignment
+
+	if state then
+		Global.gage_assignment = cache.gage_assignment
 		self._global = Global.gage_assignment
 		Global.gage_assignment.active_assignments = Global.gage_assignment.active_assignments or {}
 		Global.gage_assignment.completed_assignments = Global.gage_assignment.completed_assignments or {}

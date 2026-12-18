@@ -56,12 +56,16 @@ function ElementInstanceInputEvent:on_executed(instigator)
 		end
 	elseif self._values.event_list then
 		for _, event_list_data in ipairs(self._values.event_list) do
-			local input_elements = managers.world_instance:get_registered_input_elements(event_list_data.instance, event_list_data.event)
+			if event_list_data.instance and event_list_data.event then
+				local input_elements = managers.world_instance:get_registered_input_elements(event_list_data.instance, event_list_data.event)
 
-			if input_elements then
-				for _, element in ipairs(input_elements) do
-					element:on_executed(instigator)
+				if input_elements then
+					for _, element in ipairs(input_elements) do
+						element:on_executed(instigator)
+					end
 				end
+			elseif Application:editor() then
+				managers.editor:output_error("[ElementInstanceInputEvent:on_executed()] No instance or event defined in [" .. self._editor_name .. "]", false, true)
 			end
 		end
 	end
@@ -80,7 +84,11 @@ function ElementInstanceOutputEvent:init(...)
 
 	if self._values.event_list then
 		for _, event_list_data in ipairs(self._values.event_list) do
-			managers.world_instance:register_output_event_element(event_list_data.instance, event_list_data.event, self)
+			if event_list_data.instance and event_list_data.event then
+				managers.world_instance:register_output_event_element(event_list_data.instance, event_list_data.event, self)
+			elseif Application:editor() then
+				managers.editor:output_error("[ElementInstanceOutputEvent:init()] No instance or event defined in [" .. self._editor_name .. "]", false, true)
+			end
 		end
 	end
 end

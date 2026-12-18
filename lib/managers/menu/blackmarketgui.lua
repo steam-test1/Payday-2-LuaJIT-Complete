@@ -7077,6 +7077,8 @@ function BlackMarketGui:update_info_text()
 
 			if slot_data.last_weapon then
 				updated_texts[UTS_WARN].text = updated_texts[UTS_WARN].text .. managers.localization:to_upper_text("bm_menu_last_weapon_warning") .. "\n"
+			elseif slot_data.invalid_unusable_locked then
+				update_info_text_invalid_unusable()
 			end
 
 			if slot_data.global_value and slot_data.global_value ~= "normal" then
@@ -7551,16 +7553,22 @@ function BlackMarketGui:update_info_text()
 			end
 
 			if mask_id and mask_id ~= "empty" then
-				local desc_id = tweak_data.blackmarket.masks[mask_id].desc_id
+				if slot_data.invalid_unusable_locked then
+					update_info_text_invalid_unusable()
+				else
+					local tweak_data_masks = tweak_data.blackmarket.masks
+					local mask_tweak = tweak_data_masks[mask_id] or tweak_data_masks.dallas
+					local desc_id = mask_tweak.desc_id
 
-				updated_texts[UTS_SELECTED].text = desc_id and managers.localization:text(desc_id) or Application:production_build() and "Add ##desc_id## to ##" .. mask_id .. "## in tweak_data.blackmarket.masks" or ""
+					updated_texts[UTS_SELECTED].text = desc_id and managers.localization:text(desc_id) or Application:production_build() and "Add ##desc_id## to ##" .. mask_id .. "## in tweak_data.blackmarket.masks" or ""
 
-				if slot_data.global_value and slot_data.global_value ~= "normal" then
-					local gvalue_tweak = tweak_data.lootdrop.global_values[slot_data.global_value]
+					if slot_data.global_value and slot_data.global_value ~= "normal" then
+						local gvalue_tweak = tweak_data.lootdrop.global_values[slot_data.global_value]
 
-					if gvalue_tweak.desc_id then
-						updated_texts[UTS_SELECTED].text = updated_texts[UTS_SELECTED].text .. "\n##" .. managers.localization:to_upper_text(gvalue_tweak.desc_id) .. "##"
-						updated_texts[UTS_SELECTED].resource_color = gvalue_tweak.color
+						if gvalue_tweak.desc_id then
+							updated_texts[UTS_SELECTED].text = updated_texts[UTS_SELECTED].text .. "\n##" .. managers.localization:to_upper_text(gvalue_tweak.desc_id) .. "##"
+							updated_texts[UTS_SELECTED].resource_color = gvalue_tweak.color
+						end
 					end
 				end
 			end
@@ -10247,6 +10255,10 @@ function BlackMarketGui:show_btns(slot)
 end
 
 function BlackMarketGui:get_lock_icon(data, default)
+	if data.invalid_unusable_locked then
+		return "guis/dlcs/bmk/textures/faulty_data_icon"
+	end
+
 	if _G.IS_VR and data.vr_locked then
 		return "units/pd2_dlc_vr/player/lock_vr"
 	end
@@ -12055,10 +12067,21 @@ function BlackMarketGui:populate_masks_new(data)
 			new_data.custom_name_text_right = crafted.modded and -55 or -20
 			new_data.custom_name_text_width = crafted.modded and 0.6
 
-			do
-				local guis_mask_id = crafted.mask_id
+			if crafted.invalid_unusable then
+				self:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
 
-				mask_tweak = tweak_data.blackmarket.masks[guis_mask_id]
+				if index ~= 1 then
+					if managers.money:get_mask_sell_value(new_data.name, new_data.global_value) > 0 then
+						table.insert(new_data, "m_sell")
+					else
+						table.insert(new_data, "m_remove")
+					end
+				end
+			else
+				local guis_mask_id = crafted.mask_id
+				local tweak_data_masks = tweak_data.blackmarket.masks
+
+				mask_tweak = tweak_data_masks[guis_mask_id] or tweak_data_masks.dallas
 				new_data.name_localized = managers.blackmarket:get_mask_name_by_category_slot("masks", index)
 				new_data.raw_name_localized = managers.localization:text(mask_tweak.name_id)
 				new_data.dlc = mask_tweak.dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
@@ -12403,6 +12426,45 @@ function BlackMarketGui:populate_masks_new(data)
 	end
 end
 
+function BlackMarketGui:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
+	new_data.invalid_unusable_locked = crafted.invalid_unusable
+
+	local bitmap_texture_id = new_data.category == "masks" and "1x1" or "2x1"
+
+	new_data.bitmap_texture = "guis/dlcs/bmk/textures/pd2/blackmarket/icons/blackmarket_invalid_" .. bitmap_texture_id
+	new_data.bg_texture = nil
+	new_data.unlocked = true
+	new_data.lock_text_id = ""
+	new_data.lock_texture = self:get_lock_icon(new_data)
+	new_data.lock_shape = {
+		h = 32,
+		w = 32,
+		x = 0,
+		y = -32
+	}
+	new_data.custom_name_text = managers.blackmarket:get_crafted_custom_name(new_data.category, new_data.slot, true)
+
+	local unusable_weapon_string_id = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+
+	new_data.mid_text = {}
+	new_data.mid_text.noselected_text = unusable_weapon_string_id
+	new_data.mid_text.noselected_color = tweak_data.screen_colors.important_1
+	new_data.mid_text.selected_text = unusable_weapon_string_id
+	new_data.mid_text.selected_color = tweak_data.screen_colors.important_1
+
+	if not new_data.name_localized or new_data.name_localized == "" then
+		new_data.name_localized = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+	end
+
+	if not new_data.raw_name_localized or new_data.raw_name_localized == "" then
+		new_data.raw_name_localized = managers.localization:to_upper_text("bm_invalid_unusable_kit")
+	end
+
+	if managers.blackmarket:new_invalid_unusable_crafted_item() then
+		managers.features:announce_feature("blackmarket_invalid_unusable_new")
+	end
+end
+
 function BlackMarketGui:populate_weapon_category_new(data)
 	managers.blackmarket:clear_temporary()
 	managers.blackmarket:clear_preview_blueprint()
@@ -12461,131 +12523,136 @@ function BlackMarketGui:populate_weapon_category_new(data)
 			new_data.price = managers.money:get_weapon_slot_sell_value(category, index)
 			new_data.ignore_slot = data.equip_weapon_cosmetics and data.equip_weapon_cosmetics.weapon_id ~= crafted.weapon_id
 			new_data.custom_name_text = not new_data.ignore_slot and managers.blackmarket:get_crafted_custom_name(category, index, true)
-			unlocked, part_dlc_lock = managers.blackmarket:weapon_unlocked_by_crafted(category, new_data.slot)
-			new_data.unlocked = unlocked
-			new_data.level = managers.blackmarket:weapon_level(crafted.weapon_id)
-			new_data.equipped = crafted.equipped
-			new_data.skill_based = crafted_weapon_data and crafted_weapon_data.skill_based
-			new_data.skill_name = new_data.skill_based and "bm_menu_skill_locked_" .. new_data.name
-			new_data.func_based = crafted_weapon_data and crafted_weapon_data.func_based
 
-			local bitmap_texture, bg_texture = managers.blackmarket:get_weapon_icon_path(crafted.weapon_id, crafted.cosmetics)
+			if crafted.invalid_unusable then
+				self:_setup_new_data_with_invalid_unusable(crafted, data, new_data)
+			else
+				unlocked, part_dlc_lock = managers.blackmarket:weapon_unlocked_by_crafted(category, new_data.slot)
+				new_data.unlocked = unlocked
+				new_data.level = managers.blackmarket:weapon_level(crafted.weapon_id)
+				new_data.equipped = crafted.equipped
+				new_data.skill_based = crafted_weapon_data and crafted_weapon_data.skill_based
+				new_data.skill_name = new_data.skill_based and "bm_menu_skill_locked_" .. new_data.name
+				new_data.func_based = crafted_weapon_data and crafted_weapon_data.func_based
 
-			new_data.bitmap_texture = bitmap_texture
-			new_data.bg_texture = bg_texture
-			new_data.customize_locked = crafted.customize_locked
-			new_data.locked_name = crafted.locked_name
-			new_data.name_color = new_data.locked_name and crafted.cosmetics and tweak_data.economy.rarities[tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id].rarity or "common"].color
-			new_data.stream = true
-			new_data.comparision_data = not new_data.ignore_slot and managers.blackmarket:get_weapon_stats(category, index)
+				local bitmap_texture, bg_texture = managers.blackmarket:get_weapon_icon_path(crafted.weapon_id, crafted.cosmetics)
 
-			if _G.IS_VR then
-				local vr_is_locked = tweak_data.vr:is_locked("weapons", crafted.weapon_id)
+				new_data.bitmap_texture = bitmap_texture
+				new_data.bg_texture = bg_texture
+				new_data.customize_locked = crafted.customize_locked
+				new_data.locked_name = crafted.locked_name
+				new_data.name_color = new_data.locked_name and crafted.cosmetics and tweak_data.economy.rarities[tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id].rarity or "common"].color
+				new_data.stream = true
+				new_data.comparision_data = not new_data.ignore_slot and managers.blackmarket:get_weapon_stats(category, index)
 
-				new_data.vr_locked = vr_is_locked
-				new_data.unlocked = new_data.unlocked and not vr_is_locked
-			end
+				if _G.IS_VR then
+					local vr_is_locked = tweak_data.vr:is_locked("weapons", crafted.weapon_id)
 
-			new_data.global_value = tweak_data.weapon[new_data.name] and tweak_data.weapon[new_data.name].global_value or "normal"
-			new_data.dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
-			new_data.unlock_dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].unlock_dlc or new_data.dlc
-			dlc_global_value = managers.dlc:dlc_to_global_value(new_data.unlock_dlc)
-			locked_global_value = part_dlc_lock or dlc_global_value or "normal"
-			dlc_unlock_id = tweak_data.lootdrop.global_values[locked_global_value] and tweak_data.lootdrop.global_values[locked_global_value].unlock_id or part_dlc_lock or nil
-			hide_unavailable = managers.dlc:should_hide_unavailable(new_data.dlc)
-			new_data.dlc_locked = hide_unavailable and managers.dlc:get_unavailable_id(new_data.global_value) or dlc_unlock_id
-			new_data.holding = currently_holding and hold_crafted_item.slot == index
-			new_data.part_dlc_lock = part_dlc_lock
-			new_data.lock_texture = new_data.part_dlc_lock and "guis/textures/pd2/lock_incompatible" or new_data.ignore_slot or self:get_lock_icon(new_data)
+					new_data.vr_locked = vr_is_locked
+					new_data.unlocked = new_data.unlocked and not vr_is_locked
+				end
 
-			if data.equip_weapon_cosmetics then
-				new_data.equipped_slot = new_data.slot
-				new_data.equipped_name = new_data.name
-			end
+				new_data.global_value = tweak_data.weapon[new_data.name] and tweak_data.weapon[new_data.name].global_value or "normal"
+				new_data.dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].dlc or managers.dlc:global_value_to_dlc(new_data.global_value)
+				new_data.unlock_dlc = tweak_data.weapon[crafted.weapon_id] and tweak_data.weapon[crafted.weapon_id].unlock_dlc or new_data.dlc
+				dlc_global_value = managers.dlc:dlc_to_global_value(new_data.unlock_dlc)
+				locked_global_value = part_dlc_lock or dlc_global_value or "normal"
+				dlc_unlock_id = tweak_data.lootdrop.global_values[locked_global_value] and tweak_data.lootdrop.global_values[locked_global_value].unlock_id or part_dlc_lock or nil
+				hide_unavailable = managers.dlc:should_hide_unavailable(new_data.dlc)
+				new_data.dlc_locked = hide_unavailable and managers.dlc:get_unavailable_id(new_data.global_value) or dlc_unlock_id
+				new_data.holding = currently_holding and hold_crafted_item.slot == index
+				new_data.part_dlc_lock = part_dlc_lock
+				new_data.lock_texture = new_data.part_dlc_lock and "guis/textures/pd2/lock_incompatible" or new_data.ignore_slot or self:get_lock_icon(new_data)
 
-			local icon_list = managers.menu_component:create_weapon_mod_icon_list(crafted.weapon_id, category, crafted.factory_id, index)
-			local icon_index = 1
-			local new_parts = {}
+				if data.equip_weapon_cosmetics then
+					new_data.equipped_slot = new_data.slot
+					new_data.equipped_name = new_data.name
+				end
 
-			for _, part in pairs(managers.blackmarket:get_weapon_new_part_drops(crafted.factory_id) or {}) do
-				local type = tweak_data.weapon.factory.parts[part].type
+				local icon_list = managers.menu_component:create_weapon_mod_icon_list(crafted.weapon_id, category, crafted.factory_id, index)
+				local icon_index = 1
+				local new_parts = {}
 
-				new_parts[type] = true
-			end
+				for _, part in pairs(managers.blackmarket:get_weapon_new_part_drops(crafted.factory_id) or {}) do
+					local type = tweak_data.weapon.factory.parts[part].type
 
-			if table.size(new_parts) > 0 then
-				new_data.new_drop_data = {}
-			end
+					new_parts[type] = true
+				end
 
-			local override_color = Color.white
+				if table.size(new_parts) > 0 then
+					new_data.new_drop_data = {}
+				end
 
-			new_data.search_rect = self:get_global_value_search(new_data)
-			new_data.bitmap_color = override_color
-			new_data.mini_icons = {}
+				local override_color = Color.white
 
-			if not new_data.ignore_slot and icon_list then
-				for _, icon in ipairs(icon_list) do
-					table.insert(new_data.mini_icons, {
-						h = 16,
-						layer = 1,
-						stream = false,
-						w = 16,
-						color = override_color,
-						texture = icon.texture,
-						right = (icon_index - 1) % 11 * 18,
-						bottom = math.floor((icon_index - 1) / 11) * 25,
-						alpha = icon.equipped and 1 or 0.25
-					})
+				new_data.search_rect = self:get_global_value_search(new_data)
+				new_data.bitmap_color = override_color
+				new_data.mini_icons = {}
 
-					if new_parts[icon.type] then
+				if not new_data.ignore_slot and icon_list then
+					for _, icon in ipairs(icon_list) do
 						table.insert(new_data.mini_icons, {
-							alpha = 1,
-							h = 8,
+							h = 16,
 							layer = 1,
 							stream = false,
-							texture = "guis/textures/pd2/blackmarket/inv_mod_new",
 							w = 16,
 							color = override_color,
+							texture = icon.texture,
 							right = (icon_index - 1) % 11 * 18,
-							bottom = math.floor((icon_index - 1) / 11) * 25 + 16
+							bottom = math.floor((icon_index - 1) / 11) * 25,
+							alpha = icon.equipped and 1 or 0.25
 						})
+
+						if new_parts[icon.type] then
+							table.insert(new_data.mini_icons, {
+								alpha = 1,
+								h = 8,
+								layer = 1,
+								stream = false,
+								texture = "guis/textures/pd2/blackmarket/inv_mod_new",
+								w = 16,
+								color = override_color,
+								right = (icon_index - 1) % 11 * 18,
+								bottom = math.floor((icon_index - 1) / 11) * 25 + 16
+							})
+						end
+
+						icon_index = icon_index + 1
+					end
+				end
+
+				new_data.hide_unselected_mini_icons = true
+				color_tweak = crafted.cosmetics and tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id]
+
+				if color_tweak and color_tweak.is_a_color_skin then
+					guis_catalog = "guis/"
+					bundle_folder = color_tweak.texture_bundle_folder
+
+					if bundle_folder then
+						guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
 					end
 
-					icon_index = icon_index + 1
-				end
-			end
-
-			new_data.hide_unselected_mini_icons = true
-			color_tweak = crafted.cosmetics and tweak_data.blackmarket.weapon_skins[crafted.cosmetics.id]
-
-			if color_tweak and color_tweak.is_a_color_skin then
-				guis_catalog = "guis/"
-				bundle_folder = color_tweak.texture_bundle_folder
-
-				if bundle_folder then
-					guis_catalog = guis_catalog .. "dlcs/" .. tostring(bundle_folder) .. "/"
+					table.insert(new_data.mini_icons, {
+						h = 32,
+						layer = 0,
+						right = -16,
+						stream = true,
+						w = 64,
+						texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. crafted.cosmetics.id,
+						bottom = math.floor((#icon_list - 1) / 11) * 25 + 24
+					})
 				end
 
-				table.insert(new_data.mini_icons, {
-					h = 32,
-					layer = 0,
-					right = -16,
-					stream = true,
-					w = 64,
-					texture = guis_catalog .. "textures/pd2/blackmarket/icons/weapon_color/" .. crafted.cosmetics.id,
-					bottom = math.floor((#icon_list - 1) / 11) * 25 + 24
-				})
-			end
+				if not new_data.unlocked then
+					new_data.last_weapon = last_weapon
+				else
+					new_data.last_weapon = last_weapon or last_unlocked_weapon
+				end
 
-			if not new_data.unlocked then
-				new_data.last_weapon = last_weapon
-			else
-				new_data.last_weapon = last_weapon or last_unlocked_weapon
-			end
-
-			if new_data.equipped then
-				self._equipped_comparision_data = self._equipped_comparision_data or {}
-				self._equipped_comparision_data[category] = new_data.comparision_data
+				if new_data.equipped then
+					self._equipped_comparision_data = self._equipped_comparision_data or {}
+					self._equipped_comparision_data[category] = new_data.comparision_data
+				end
 			end
 
 			local active = true
@@ -12605,6 +12672,10 @@ function BlackMarketGui:populate_weapon_category_new(data)
 					end
 
 					table.insert(new_data, "i_stop_move")
+				elseif crafted.invalid_unusable then
+					if data.allow_sell ~= false and not new_data.last_weapon then
+						table.insert(new_data, "w_sell")
+					end
 				else
 					local has_mods = managers.weapon_factory:has_weapon_more_than_default_parts(crafted.factory_id)
 
@@ -13457,7 +13528,7 @@ function BlackMarketGui:populate_mods(data)
 				})
 			end
 
-			local show_stats = not new_data.conflict and new_data.unlocked and not new_data.dlc_locked and weapon_factory_tweak[new_data.name].type ~= "charm"
+			local show_stats = not new_data.conflict and new_data.unlocked and not new_data.dlc_locked and not new_data.invalid_unusable and weapon_factory_tweak[new_data.name].type ~= "charm"
 
 			if show_stats then
 				new_data.comparision_data = managers.blackmarket:get_weapon_stats_with_mod(new_data.category, new_data.slot, mod_name)

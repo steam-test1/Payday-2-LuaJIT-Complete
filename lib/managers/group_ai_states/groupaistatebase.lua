@@ -1031,15 +1031,32 @@ function GroupAIStateBase:set_debug_draw_state(b)
 			brush_misc = Draw:brush(Color(0.5, 1, 1, 1)),
 			brush_suppressed = Draw:brush(Color(0.3, 0.85, 0.9, 0.2)),
 			brush_detection = Draw:brush(Color(0.6, 1, 1, 1)),
+			brush_logic_idle = Draw:brush(Color.green:with_alpha(0.5)),
+			brush_logic_attack = Draw:brush(Color.red:with_alpha(0.5)),
+			brush_logic_travel = Draw:brush(Color.yellow:with_alpha(0.5)),
+			brush_logic_arrest = Draw:brush(Color.blue:with_alpha(0.5)),
+			brush_logic_sniper = Draw:brush(Color.cyan:with_alpha(0.5)),
+			brush_logic_phalanx = Draw:brush(Color.white:with_alpha(0.5)),
+			brush_logic_flee = Draw:brush(Color("ffffff00"):with_alpha(0.5)),
+			brush_logic_intimidated = Draw:brush(Color("ffff7800"):with_alpha(0.5)),
+			brush_logic_trade = Draw:brush(Color.purple:with_alpha(0.5)),
+			brush_logic_guard = Draw:brush(Color.black:with_alpha(0.5)),
 			pen_focus_enemy = Draw:pen(Color(0.5, 1, 0.2, 0)),
-			brush_focus_player = Draw:brush(Color(0.5, 1, 0, 0)),
 			pen_group = Draw:pen(Color(1, 0.1, 0.4, 0.8)),
+			brush_focus_player = Draw:brush(Color(0.5, 1, 0, 0)),
+			brush_spawn_group_weights = Draw:brush(Color(0.5, 1, 1, 1)),
 			workspace = ws,
 			panel = panel,
 			logic_name_texts = {},
 			group_id_color = Color(1, 0.7, 0.1, 0),
 			group_id_texts = {}
 		}
+		self._AI_draw_data.brush_logic_assault = self._AI_draw_data.brush_logic_attack
+		self._AI_draw_data.brush_logic_disabled = self._AI_draw_data.brush_logic_intimidated
+		self._AI_draw_data.brush_logic_surrender = self._AI_draw_data.brush_logic_intimidated
+		self._AI_draw_data.brush_logic_escort = self._AI_draw_data.brush_logic_trade
+
+		self._AI_draw_data.brush_spawn_group_weights:set_font(Idstring("fonts/font_medium"), 16)
 	elseif not b and self._draw_enabled then
 		Overlay:newgui():destroy_workspace(self._AI_draw_data.workspace)
 

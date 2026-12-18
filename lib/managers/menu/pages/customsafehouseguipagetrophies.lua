@@ -1075,17 +1075,18 @@ end
 
 CustomSafehouseGuiProgressItem = CustomSafehouseGuiProgressItem or class(CustomSafehouseGuiItem)
 CustomSafehouseGuiProgressItem.h = small_font_size * 1.3
+CustomSafehouseGuiProgressItem.ALPHA_PROGRESS = 0.2
+CustomSafehouseGuiProgressItem.ALPHA_COMPLETE = 0.4
 
 function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 	self._parent = parent_panel
 	self._objective = trophy_objective
 	self._panel = parent_panel:panel({
-		w = parent_panel:w(),
-		h = self.h
+		w = self.w or parent_panel:w(),
+		h = self.h or parent_panel:h()
 	})
 	self._text = self._panel:text({
 		align = "left",
-		blend_mode = "add",
 		halign = "scale",
 		layer = 1,
 		name = "text",
@@ -1098,6 +1099,10 @@ function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 		w = self._panel:w(),
 		h = self._panel:h()
 	})
+
+	local color = trophy_objective.completed and tweak_data.screen_colors.challenge_completed_color or tweak_data.screen_colors.button_stage_3
+	local alpha_progress = CustomSafehouseGuiProgressItem.ALPHA_PROGRESS
+	local alpha_complete = CustomSafehouseGuiProgressItem.ALPHA_COMPLETE
 
 	if trophy_objective.max_progress > 1 then
 		self._progress_panel = self._panel:panel({
@@ -1112,19 +1117,20 @@ function CustomSafehouseGuiProgressItem:init(parent_panel, trophy_objective)
 				1
 			}
 		})
-
-		local color = trophy_objective.completed and tweak_data.screen_colors.challenge_completed_color or tweak_data.screen_colors.button_stage_3
-
 		self._progress_fill = self._progress_panel:rect({
 			w = self._panel:w() * (trophy_objective.progress / trophy_objective.max_progress),
-			color = color:with_alpha(0.4)
+			color = color:with_alpha(alpha_complete)
+		})
+		self._progress_bg = self._panel:rect({
+			x = self._progress_fill:w(),
+			w = self._panel:w() - self._progress_fill:w(),
+			color = color:with_alpha(trophy_objective.completed and alpha_complete or alpha_progress)
 		})
 
 		self._text:set_x(PANEL_PADDING)
 
 		self._progress_text = self._panel:text({
 			align = "right",
-			blend_mode = "add",
 			halign = "scale",
 			layer = 1,
 			name = "progress_text",
@@ -1179,6 +1185,10 @@ end
 
 function CustomSafehouseGuiProgressItem:set_bottom(y)
 	return self._panel:set_bottom(y)
+end
+
+function CustomSafehouseGuiProgressItem:panel()
+	return self._panel
 end
 
 function CustomSafehouseGuiProgressItem:set_w(w)

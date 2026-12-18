@@ -4,10 +4,10 @@ function BlackMarketTweakData:_init_textures(tweak_data)
 	self.textures = {}
 	self.textures.no_color_no_material = {}
 	self.textures.no_color_no_material.name_id = "bm_txt_lic_no_color_full_material"
-	self.textures.no_color_no_material.name_id = "bm_txt_no_color_no_material"
 	self.textures.no_color_no_material.texture = "units/payday2/masks/shared_textures/patterns/pattern_no_color_no_material_df"
 	self.textures.no_color_no_material.value = 0
 	self.textures.no_color_no_material.unlimited = true
+	self.textures.no_color_no_material.hidden = true
 	self.textures.no_color_no_material.overwrites = {
 		color_a = true,
 		color_b = true,
@@ -15,7 +15,7 @@ function BlackMarketTweakData:_init_textures(tweak_data)
 		materials = true
 	}
 	self.textures.no_color_full_material = {}
-	self.textures.no_color_full_material.name_id = "bm_txt_no_color_full_material"
+	self.textures.no_color_full_material.name_id = "bm_txt_lic_no_color_full_material"
 	self.textures.no_color_full_material.texture = "units/payday2/masks/shared_textures/patterns/pattern_no_color_full_material_df"
 	self.textures.no_color_full_material.value = 1
 	self.textures.no_color_full_material.unlimited = true

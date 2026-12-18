@@ -16,6 +16,10 @@ function ModWorkshopMenuGui:_setup(is_start_page)
 	ModWorkshopMenuGui.super._setup(self, is_start_page, {
 		topic_id = "menu_mws_title"
 	})
+
+	local installed_mods = self:get_tab("menu_mws_mods")
+
+	installed_mods.page:update_tab_text()
 end
 
 function ModWorkshopMenuGui:close(...)

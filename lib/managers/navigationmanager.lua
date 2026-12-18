@@ -172,17 +172,8 @@ function NavigationManager:update(t, dt)
 end
 
 function NavigationManager:_flush_expired_pos_reservations(t)
-	local to_remove
-
 	for id, expire_t in pairs(self._pos_reservations_expire) do
 		if expire_t < t then
-			to_remove = to_remove or {}
-			to_remove[id] = true
-		end
-	end
-
-	if to_remove then
-		for id in pairs(to_remove) do
 			self._pos_reservations[id] = nil
 			self._pos_reservations_expire[id] = nil
 		end
@@ -2014,7 +2005,7 @@ function NavigationManager:add_obstacle(obstacle_unit, obstacle_obj_name)
 	local obstacle_obj = obstacle_unit:get_object(obstacle_obj_name)
 
 	if not obstacle_obj then
-		Application:error("[NavigationManager:add_obstacle] There was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name, world_id)
+		Application:error("[NavigationManager] add_obstacle() - there was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name, world_id)
 
 		return
 	end
@@ -2022,9 +2013,9 @@ function NavigationManager:add_obstacle(obstacle_unit, obstacle_obj_name)
 	local scriptdata_ext = obstacle_unit:unit_data()
 
 	if scriptdata_ext and scriptdata_ext.add_destroy_listener then
-		scriptdata_ext:add_destroy_listener(NavigationManager._OBSTACLE_DESTROY_KEY, callback(self, self, "_clbk_obstacle_unit_destroyed", obstacle_obj_name))
+		scriptdata_ext:add_destroy_listener(self._OBSTACLE_DESTROY_KEY, callback(self, self, "_clbk_obstacle_unit_destroyed", obstacle_obj_name))
 	else
-		Application:error("[NavigationManager:add_obstacle] No unit_data extension to listen for destruction!", obstacle_unit)
+		Application:error("[NavigationManager] add_obstacle() - no unit_data extension to listen for destruction!", obstacle_unit)
 	end
 
 	local id = self._quad_field:add_obstacle(obstacle_obj)
@@ -2040,7 +2031,7 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 	local obstacle_obj = obstacle_unit:get_object(obstacle_obj_name)
 
 	if not obstacle_obj then
-		Application:error("[NavigationManager:remove_obstacle] There was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name)
+		Application:error("[NavigationManager] remove_obstacle() - there was no obj to reference in this unit!", obstacle_unit, obstacle_obj_name)
 
 		return
 	end
@@ -2048,13 +2039,12 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 	local scriptdata_ext = obstacle_unit:unit_data()
 
 	if scriptdata_ext and scriptdata_ext.remove_destroy_listener then
-		scriptdata_ext:remove_destroy_listener(NavigationManager._OBSTACLE_DESTROY_KEY)
+		scriptdata_ext:remove_destroy_listener(self._OBSTACLE_DESTROY_KEY)
 	end
 
 	self._quad_field:remove_obstacle(obstacle_obj)
 
 	local temp_array = {}
-	local removed_any = false
 	local u_key = obstacle_unit:key()
 
 	for i, obs_data in ipairs(self._obstacles) do
@@ -2062,12 +2052,10 @@ function NavigationManager:remove_obstacle(obstacle_unit, obstacle_obj_name)
 
 		if not alive(obs_data.unit) then
 			removed = true
-			removed_any = true
 		elseif obs_data.unit:key() == u_key and obs_data.obstacle_obj_name == obstacle_obj_name then
 			self._quad_field:remove_obstacle(obs_data.id)
 
 			removed = true
-			removed_any = true
 		end
 
 		if not removed then

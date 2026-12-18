@@ -450,6 +450,10 @@ function GenericDLCManager:has_xm25()
 	return self:is_dlc_unlocked("xm25")
 end
 
+function GenericDLCManager:has_xm26()
+	return self:is_dlc_unlocked("xm26")
+end
+
 function GenericDLCManager:has_xmn()
 	return self:is_dlc_unlocked("xmn")
 end
@@ -942,6 +946,10 @@ function WINDLCManager:init_generated()
 	Global.dlc_manager.all_dlc_data.xm25.app_id = "218620"
 	Global.dlc_manager.all_dlc_data.xm25.epic_id = "c9e33efd38a7409e8aeee22f7a6f2e06"
 	Global.dlc_manager.all_dlc_data.xm25.no_install = true
+	Global.dlc_manager.all_dlc_data.xm26 = {}
+	Global.dlc_manager.all_dlc_data.xm26.app_id = "218620"
+	Global.dlc_manager.all_dlc_data.xm26.epic_id = "c9e33efd38a7409e8aeee22f7a6f2e06"
+	Global.dlc_manager.all_dlc_data.xm26.no_install = true
 	Global.dlc_manager.all_dlc_data.xmn = {}
 	Global.dlc_manager.all_dlc_data.xmn.app_id = "218620"
 	Global.dlc_manager.all_dlc_data.xmn.epic_id = "c9e33efd38a7409e8aeee22f7a6f2e06"

@@ -2737,10 +2737,15 @@ function SpecialEquipmentInteractionExt:give_special_equipment()
 	return self._special_equipment
 end
 
+function SpecialEquipmentInteractionExt:give_special_equipment_amount()
+	return self._special_equipment_amount
+end
+
 function SpecialEquipmentInteractionExt:apply_item_pickup()
 	if self._special_equipment then
 		local t = {
-			name = self._special_equipment
+			name = self:give_special_equipment(),
+			amount = self:give_special_equipment_amount()
 		}
 
 		managers.player:add_special(t)

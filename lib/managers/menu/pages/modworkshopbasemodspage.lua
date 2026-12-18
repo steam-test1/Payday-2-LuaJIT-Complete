@@ -36,6 +36,7 @@ function ModWorkshopBaseModsPage:init(page_id, page_panel, fullscreen_panel, gui
 
 	self._mod_items = {}
 	self._page = 1
+	self._query = ""
 
 	self:_create_mod_list()
 	self:_create_right_side_placer()
@@ -118,6 +119,8 @@ function ModWorkshopBaseModsPage:_create_right_side()
 
 	action_button("install", "BTN_A", callback(self, self, "install_current_mod"))
 	action_button("abort_installation", "BTN_A", callback(self, self, "abort_installation_current_mod"))
+	action_button("update", "BTN_A", callback(self, self, "update_current_mod"))
+	action_button("check_for_updates", "BTN_A", callback(self, self, "check_current_mod_updates"))
 	action_button("uninstall", "BTN_A", callback(self, self, "uninstall_current_mod"))
 	action_button("visit_mod_page", "BTN_STICK_R", callback(self, self, "visit_current_mod_page"))
 
@@ -164,7 +167,13 @@ function ModWorkshopBaseModsPage:set_active(active, play_sound)
 end
 
 function ModWorkshopBaseModsPage:_searchbox_disconnect_callback()
-	self:search_mods()
+	local query = self._searchbox.text:text():lower()
+
+	if query ~= self._query then
+		self._query = query
+
+		self:search_mods()
+	end
 end
 
 function ModWorkshopBaseModsPage:search_mods(keep_page)
@@ -300,8 +309,11 @@ function ModWorkshopBaseModsPage:update_right_side()
 
 	self._install_btn:set_enabled(download_state == ModWorkshopManager.DOWNLOAD_NONE)
 	self._uninstall_btn:set_enabled(true)
+	self._check_for_updates_btn:set_enabled(true)
 	self._abort_installation_btn:hide()
 	self._install_btn:hide()
+	self._update_btn:hide()
+	self._check_for_updates_btn:hide()
 	self._uninstall_btn:hide()
 	self._visit_mod_page_btn:hide()
 
@@ -310,6 +322,12 @@ function ModWorkshopBaseModsPage:update_right_side()
 			self._uninstall_btn:show()
 
 			self._confirm_mapping = self._uninstall_btn._trigger_func
+
+			if mod:get_state() == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE then
+				self._update_btn:show()
+			else
+				self._check_for_updates_btn:show()
+			end
 		elseif download_state == ModWorkshopManager.DOWNLOAD_NONE then
 			self._install_btn:show()
 
@@ -352,8 +370,78 @@ function ModWorkshopBaseModsPage:details_h()
 end
 
 function ModWorkshopBaseModsPage:install_current_mod()
-	managers.modworkshop:queue_download_mod(self._mod:id())
+	local loc = managers.localization
+	local name = self._mod:data().name
+
+	managers.modworkshop:queue_download_mod(self._mod:id(), function(res, mod_install)
+		if res == "success" then
+			managers.system_menu:show({
+				title = loc:text("dialog_success_title"),
+				text = loc:text("menu_mws_install_success", {
+					MOD = name
+				}),
+				button_list = {
+					{
+						cancel_button = true,
+						text = loc:text("dialog_ok")
+					}
+				}
+			})
+		else
+			managers.system_menu:show({
+				title = loc:text("dialog_error_title"),
+				text = loc:text("menu_mws_install_fail_generic", {
+					MOD = name
+				}),
+				button_list = {
+					{
+						cancel_button = true,
+						text = loc:text("dialog_ok")
+					}
+				}
+			})
+		end
+	end)
 	self:update_right_side()
+end
+
+function ModWorkshopBaseModsPage:update_current_mod()
+	self:update_mod(self._mod:id())
+end
+
+function ModWorkshopBaseModsPage:update_mod(mod_id)
+	local loc = managers.localization
+	local name = self._mod:data().name
+
+	managers.modworkshop:queue_download_mod(mod_id, function(res, mod_install)
+		if res == "success" then
+			managers.system_menu:show({
+				title = loc:text("dialog_success_title"),
+				text = loc:text("menu_mws_update_success", {
+					MOD = name
+				}),
+				button_list = {
+					{
+						cancel_button = true,
+						text = loc:text("dialog_ok")
+					}
+				}
+			})
+		else
+			managers.system_menu:show({
+				title = loc:text("dialog_error_title"),
+				text = loc:text("menu_mws_update_fail_generic", {
+					MOD = name
+				}),
+				button_list = {
+					{
+						cancel_button = true,
+						text = loc:text("dialog_ok")
+					}
+				}
+			})
+		end
+	end)
 end
 
 function ModWorkshopBaseModsPage:abort_installation_current_mod()
@@ -403,11 +491,77 @@ function ModWorkshopBaseModsPage:do_uninstall_current_mod()
 end
 
 function ModWorkshopBaseModsPage:check_current_mod_updates()
-	return
+	local loc = managers.localization
+	local mod_id = self._mod:id()
+	local name = self._mod:data().name
+
+	self._check_for_updates_btn:set_enabled(false)
+	managers.modworkshop:check_mod_updates(mod_id, function(res, state)
+		if res == "success" then
+			if state == ModWorkshopManager.MOD_STATE_UP_TO_DATE then
+				managers.system_menu:show({
+					title = loc:text("dialog_information_title"),
+					text = loc:text("menu_mws_update_up_to_date", {
+						MOD = name
+					}),
+					button_list = {
+						{
+							cancel_button = true,
+							text = loc:text("dialog_ok")
+						}
+					}
+				})
+			elseif state == ModWorkshopManager.MOD_STATE_UPDATE_AVAILABLE then
+				managers.system_menu:show({
+					title = loc:text("dialog_information_title"),
+					text = loc:text("menu_mws_update_found", {
+						MOD = name
+					}),
+					button_list = {
+						{
+							text = loc:text("dialog_yes"),
+							callback_func = callback(self, self, "update_mod", mod_id)
+						},
+						{
+							cancel_button = true,
+							text = loc:text("dialog_no")
+						}
+					}
+				})
+			end
+		else
+			managers.system_menu:show({
+				title = loc:text("dialog_error_title"),
+				text = loc:text("menu_mws_check_updates_fail", {
+					MOD = name
+				}),
+				button_list = {
+					{
+						cancel_button = true,
+						text = loc:text("dialog_ok")
+					}
+				}
+			})
+		end
+
+		self._check_for_updates_btn:set_enabled(true)
+	end)
 end
 
 function ModWorkshopBaseModsPage:visit_current_mod_page()
 	if self._mod then
 		self._mod:visit_page()
+	end
+end
+
+function ModWorkshopBaseModsPage:on_mod_state_received(mod_id, state)
+	local current_mod = self._mod_items[mod_id]
+
+	if current_mod then
+		current_mod:on_mod_state_received(state)
+	end
+
+	if self._mod and self._mod:id() == mod_id then
+		self:update_right_side()
 	end
 end

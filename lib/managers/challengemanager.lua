@@ -3,6 +3,8 @@ ChallengeManager.PATH = "gamedata/challenges"
 ChallengeManager.FILE_EXTENSION = "timeline"
 
 function ChallengeManager:init()
+	self._missionsURL = "https://www.paydaythegame.com/ovk-media/stats/pd2missions.json"
+
 	self:_setup()
 end
 
@@ -20,6 +22,7 @@ function ChallengeManager:_setup()
 		Global.challenge_manager.visited_crimenet = false
 		Global.challenge_manager.retrieving = false
 		Global.challenge_manager.validated = false
+		Global.challenge_manager.seed = 1
 
 		self:_load_challenges_from_xml()
 		managers.savefile:add_load_sequence_done_callback_handler(callback(self, self, "_load_done"))
@@ -68,12 +71,13 @@ function ChallengeManager:_fetch_challenges()
 	local done_clbk = callback(self, self, "_fetch_done_clbk")
 
 	self._global.retrieving = true
-	self._missionsURL = "https://www.paydaythegame.com/ovk-media/stats/pd2missions.json"
 
 	HttpRequest:get(self._missionsURL, done_clbk, nil, Idstring("ChallengeManager:_fetch_challenges()"):key())
 end
 
 function ChallengeManager:_fetch_done_clbk(success, s)
+	print("[ChallengeManager:_fetch_done_clbk]", success, s)
+
 	self._global.retrieving = false
 	self._global.validated = false
 
@@ -126,95 +130,121 @@ end
 
 function ChallengeManager:_load_challenges_from_xml()
 	local list = PackageManager:script_data(self.FILE_EXTENSION:id(), self.PATH:id())
+	local preset_objectives, preset_rewards = {}, {}
 	local objectives, rewards
 
-	for _, challenge in ipairs(list) do
-		if challenge._meta == "challenge" and challenge.id then
+	local function add_objectives(objectives, data)
+		table.insert(objectives, {
+			completed = false,
+			achievement_id = data.achievement_id,
+			display = data.display,
+			name_id = data.name_id,
+			name_s = data.name_s,
+			desc_id = data.desc_id,
+			desc_s = data.desc_s,
+			progress_id = data.progress_id,
+			max_progress = data.progress_id and data.max_progress or 1,
+			progress = data.progress_id and 0
+		})
+	end
+
+	local function add_reward(rewards, data)
+		local item_entry = data.item_entry or nil
+		local global_value = data.global_value or false
+		local type_items = data.type_items or nil
+		local texture_rect
+
+		if data.texture_rect then
+			texture_rect = string.split(data.texture_rect, ",")
+
+			for i = 1, #texture_rect do
+				texture_rect[i] = tonumber(texture_rect[i])
+			end
+		end
+
+		local reward = {
+			rewarded = false,
+			name_id = data.name_id,
+			name_s = data.name_s,
+			desc_id = data.desc_id,
+			desc_s = data.desc_s,
+			texture_path = data.texture_path,
+			texture_rect = texture_rect,
+			amount = data.amount,
+			type_items = data.type_items,
+			item_entry = item_entry,
+			global_value = global_value,
+			find_random = data.find_random,
+			find_global_value = data.find_global_value,
+			choose_weapon_reward = data.choose_weapon_reward
+		}
+
+		table.insert(rewards, reward)
+	end
+
+	local function add_rewards(rewards, data)
+		local texture_rect
+
+		if data.texture_rect then
+			texture_rect = string.split(data.texture_rect, ",")
+
+			for i = 1, #texture_rect do
+				texture_rect[i] = tonumber(texture_rect[i])
+			end
+		end
+
+		local reward_data = {
+			rewarded = false,
+			name_id = data.name_id,
+			name_s = data.name_s,
+			smart_loot = data.smart_loot,
+			texture_path = data.texture_path,
+			texture_rect = texture_rect
+		}
+
+		for _, reward in ipairs(data) do
+			add_reward(reward_data, reward)
+		end
+
+		table.insert(rewards, reward_data)
+	end
+
+	local function insert_data(in_objectives, in_rewards, data)
+		if data._meta == "objective" then
+			add_objectives(in_objectives, data)
+		elseif data._meta == "reward" then
+			add_reward(in_rewards, data)
+		elseif data._meta == "rewards" then
+			add_rewards(in_rewards, data)
+		end
+	end
+
+	for _, item in ipairs(list) do
+		if item._meta == "challenge" and item.id then
 			objectives = {}
 			rewards = {}
 
-			for _, data in ipairs(challenge) do
-				if data._meta == "objective" then
-					table.insert(objectives, {
-						completed = false,
-						achievement_id = data.achievement_id,
-						name_id = data.name_id,
-						name_s = data.name_s,
-						desc_id = data.desc_id,
-						display = data.display,
-						desc_s = data.desc_s,
-						progress_id = data.progress_id,
-						max_progress = data.progress_id and data.max_progress or 1,
-						progress = data.progress_id and 0
-					})
-				elseif data._meta == "reward" then
-					table.insert(rewards, {
-						rewarded = false,
-						name_id = data.name_id,
-						name_s = data.name_s,
-						desc_id = data.desc_id,
-						desc_s = data.desc_s,
-						type_items = data.type_items,
-						item_entry = data.item_entry,
-						amount = data.amount,
-						global_value = data.global_value or false,
-						choose_weapon_reward = data.choose_weapon_reward
-					})
-				elseif data._meta == "rewards" then
-					local texture_rect
-
-					if data.texture_rect then
-						texture_rect = string.split(data.texture_rect, ",")
-
-						for i = 1, #texture_rect do
-							texture_rect[i] = tonumber(texture_rect[i])
-						end
-					end
-
-					local reward_data = {
-						rewarded = false,
-						name_id = data.name_id,
-						name_s = data.name_s,
-						texture_path = data.texture_path,
-						texture_rect = texture_rect,
-						smart_loot = data.smart_loot
-					}
-
-					for _, reward in ipairs(data) do
-						table.insert(reward_data, {
-							name_id = reward.name_id,
-							name_s = reward.name_s,
-							desc_id = reward.desc_id,
-							desc_s = reward.desc_s,
-							type_items = reward.type_items,
-							item_entry = reward.item_entry,
-							amount = reward.amount,
-							global_value = reward.global_value or false,
-							choose_weapon_reward = reward.choose_weapon_reward
-						})
-					end
-
-					table.insert(rewards, reward_data)
-				end
+			for _, item_data in ipairs(item) do
+				insert_data(objectives, rewards, item_data)
 			end
 
-			Global.challenge_manager.challenges[Idstring(challenge.id):key()] = {
-				id = challenge.id,
-				name_id = challenge.name_id,
-				name_s = challenge.name_s,
-				desc_id = challenge.desc_id,
-				desc_s = challenge.desc_s,
-				objective_id = challenge.objective_id,
-				objective_s = challenge.objective_s,
-				reward_id = challenge.reward_id,
-				reward_s = challenge.reward_s,
+			local reward_type = item.reward_type or "all"
+
+			Global.challenge_manager.challenges[Idstring(item.id):key()] = {
+				id = item.id,
+				name_id = item.name_id,
+				name_s = item.name_s,
+				desc_id = item.desc_id,
+				desc_s = item.desc_s,
+				objective_id = item.objective_id,
+				objective_s = item.objective_s,
+				objectives = objectives,
 				rewards = rewards,
-				reward_type = challenge.reward_type or "all",
-				interval = challenge.interval or false,
-				objectives = objectives
+				reward_type = reward_type,
+				reward_id = item.reward_id,
+				reward_s = item.reward_s,
+				interval = item.interval or false
 			}
-		else
-			Application:debug("[ChallengeManager:_load_challenges_from_xml] Unrecognized entry in xml", "meta", challenge._meta, "id", challenge.id)
 		end
 	end
 end
@@ -240,6 +270,8 @@ function ChallengeManager:has_active_challenges(id, key)
 end
 
 function ChallengeManager:activate_challenge(id, key, category)
+	print("[ChallengeManager:activvate_challenge]", id, key, category)
+
 	if self:has_active_challenges(id, key) then
 		local active_challenge = self:get_active_challenge(id, key)
 
@@ -256,6 +288,11 @@ function ChallengeManager:activate_challenge(id, key, category)
 		challenge.completed = false
 		challenge.rewarded = false
 		challenge.category = category
+
+		for _, data in ipairs(challenge.rewards or {}) do
+			self:_realise_challenge_reward(data)
+		end
+
 		self._global.active_challenges[key or Idstring(id):key()] = challenge
 
 		return true
@@ -264,6 +301,120 @@ function ChallengeManager:activate_challenge(id, key, category)
 	Application:error("[ChallengeManager:activate_challenge] Trying to activate non-existing challenge", id, key)
 
 	return false, "not_found"
+end
+
+function ChallengeManager:_realise_challenge_reward(data)
+	if not type(data) == "table" then
+		Application:error("[ChallengeManager:_realise_challenge_reward] Cannot realise data!", type(data), data)
+
+		return
+	end
+
+	local item_entry = data.item_entry or nil
+	local global_value = data.global_value or false
+	local type_items = data.type_items or nil
+	local crafted_weapons
+
+	if type_items == "weapon_mods" then
+		crafted_weapons = {}
+
+		local primaries = managers.blackmarket:get_crafted_category("primaries")
+		local secondaries = managers.blackmarket:get_crafted_category("secondaries")
+
+		if primaries then
+			for _, weapon in pairs(primaries) do
+				table.insert(crafted_weapons, weapon.factory_id)
+			end
+		end
+
+		if secondaries then
+			for _, weapon in pairs(secondaries) do
+				table.insert(crafted_weapons, weapon.factory_id)
+			end
+		end
+
+		crafted_weapons = table.list_union(crafted_weapons)
+	end
+
+	if data.find_random and type_items then
+		local type_items_pool = tweak_data.blackmarket[type_items]
+
+		if type_items_pool then
+			local find_global_value = data.find_global_value
+			local type_items_pool_keys = table.map_keys(type_items_pool)
+
+			table.shuffle(type_items_pool_keys)
+
+			for i, item in ipairs(type_items_pool_keys) do
+				local valid = true
+				local selected_item = type_items_pool[item]
+				local selected_item_global_value = selected_item.global_value or selected_item.infamous and "infamous" or "normal"
+
+				if selected_item.inaccessible or selected_item.exclude_from_challenge or selected_item.type and selected_item.type == "bonus" then
+					valid = false
+				end
+
+				if find_global_value and find_global_value ~= selected_item_global_value then
+					valid = false
+				end
+
+				if selected_item.dlc and not managers.dlc:has_dlc(selected_item.dlc) then
+					valid = false
+				end
+
+				if valid then
+					if type_items == "weapon_skins" then
+						if selected_item.is_a_unlockable and selected_item_global_value ~= "normal" then
+							local amount_owned = managers.blackmarket:get_item_amount(selected_item_global_value, type_items, item, true)
+
+							if amount_owned > 0 then
+								valid = false
+							end
+						else
+							valid = false
+						end
+					elseif not selected_item.pcs and not selected_item.pc then
+						valid = false
+					end
+				end
+
+				if valid and type_items == "weapon_mods" and crafted_weapons then
+					local weapons = managers.weapon_factory:get_weapons_uses_part(item)
+
+					if weapons then
+						local found = false
+
+						for _, factory_id in pairs(weapons) do
+							if table.contains(crafted_weapons, factory_id) then
+								found = true
+
+								break
+							end
+						end
+
+						if not found then
+							valid = false
+						end
+					else
+						valid = false
+					end
+				end
+
+				if valid then
+					item_entry = item
+					global_value = selected_item_global_value
+
+					break
+				end
+			end
+		end
+	end
+
+	data.item_entry = item_entry
+	data.global_value = global_value
+	data.type_items = type_items
+	data.find_random = nil
+	data.find_global_value = nil
 end
 
 function ChallengeManager:remove_active_challenge(id, key)
@@ -316,9 +467,9 @@ function ChallengeManager:award(id)
 	end
 end
 
-function ChallengeManager:award_progress(progress_id, amount)
+function ChallengeManager:award_progress(id, amount)
 	if self:can_progress_challenges() then
-		self:on_achievement_progressed(progress_id, amount)
+		self:on_achievement_progressed(id, amount)
 	end
 end
 
@@ -514,11 +665,10 @@ function ChallengeManager:_give_reward(challenge, reward)
 		local rewards = reward
 
 		if rewards.smart_loot then
-			local amount_in_inventory
 			local loot_table = {}
 			local limited_loot_table = {}
 			local most_limited_loot_table = {}
-			local entry, global_value
+			local entry, global_value, amount_in_inventory
 
 			for _, reward in ipairs(rewards) do
 				entry = tweak_data:get_raw_value("blackmarket", reward.type_items, reward.item_entry)
@@ -537,13 +687,13 @@ function ChallengeManager:_give_reward(challenge, reward)
 			end
 
 			if #most_limited_loot_table > 0 then
-				reward = most_limited_loot_table[math.random(#most_limited_loot_table)]
+				reward = table.random(most_limited_loot_table)
 			elseif #limited_loot_table > 0 then
-				reward = limited_loot_table[math.random(#limited_loot_table)]
+				reward = table.random(limited_loot_table)
 			elseif #loot_table > 0 then
-				reward = loot_table[math.random(#loot_table)]
+				reward = table.random(loot_table)
 			else
-				reward = rewards[math.random(#rewards)]
+				reward = table.random(rewards)
 			end
 		else
 			reward = rewards[math.random(#rewards)]
@@ -575,8 +725,6 @@ function ChallengeManager:_give_reward(challenge, reward)
 end
 
 function ChallengeManager:save(data)
-	Application:debug("[ChallengeManager:save]")
-
 	local save_data = {}
 
 	save_data.active_challenges = deep_clone(self._global.active_challenges)
@@ -590,21 +738,22 @@ function ChallengeManager:save(data)
 end
 
 function ChallengeManager:load(data, version)
-	Application:debug("[ChallengeManager:load]")
-
 	local state = data.ChallengeManager
 
 	if state then
 		self._global.visited_crimenet = state.visited_crimenet
 
-		for key, challenge in pairs(state.active_challenges or {}) do
+		for key, challenge_save_data in pairs(state.active_challenges or {}) do
 			if self._global.challenges[key] then
 				self._global.active_challenges[key] = self._global.challenges[key]
-				self._global.active_challenges[key].timestamp = challenge.timestamp
-				self._global.active_challenges[key].completed = challenge.completed
-				self._global.active_challenges[key].rewarded = challenge.rewarded
-				self._global.active_challenges[key].objectives = challenge.objectives or self._global.active_challenges[key].objectives
-				self._global.active_challenges[key].rewards = challenge.rewards or self._global.active_challenges[key].rewards
+
+				local active_challenge = self._global.active_challenges[key]
+
+				active_challenge.timestamp = challenge_save_data.timestamp
+				active_challenge.completed = challenge_save_data.completed
+				active_challenge.rewarded = challenge_save_data.rewarded
+				active_challenge.objectives = challenge_save_data.objectives or active_challenge.objectives
+				active_challenge.rewards = challenge_save_data.rewards or active_challenge.rewards
 			end
 		end
 

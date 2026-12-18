@@ -3690,6 +3690,7 @@ function PrePlanningTweakData:_create_locations(tweak_data)
 		post_event_prefix = "loc",
 		total_budget = 10
 	}
+	self.locations.fex_xmas = deep_clone(self.locations.fex)
 	self.locations.chas = {
 		default_plans = {},
 		start_location = {
