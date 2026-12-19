@@ -55,12 +55,8 @@ function WalletGuiObject.set_wallet(panel, layer)
 	money_text:set_y(math.round(money_text:y()))
 
 	local max_w = money_text:right()
-	local unlocked = false
-	local coins = 0
-
-	unlocked = managers.custom_safehouse:unlocked()
-	coins = managers.custom_safehouse:coins()
-
+	local unlocked = managers.custom_safehouse:unlocked()
+	local coins = managers.custom_safehouse:coins()
 	local coins_icon = Global.wallet_panel:bitmap({
 		name = "wallet_coins_icon",
 		texture = "guis/dlcs/chill/textures/pd2/safehouse/continental_coins_symbol"
@@ -124,12 +120,8 @@ function WalletGuiObject.refresh()
 		money_text:set_y(math.round(money_text:y()))
 
 		local max_w = money_text:right()
-		local unlocked = false
-		local coins = 0
-
-		unlocked = managers.custom_safehouse:unlocked()
-		coins = managers.custom_safehouse:coins()
-
+		local unlocked = managers.custom_safehouse:unlocked()
+		local coins = managers.custom_safehouse:coins()
 		local coins_icon = Global.wallet_panel:child("wallet_coins_icon")
 		local coins_text = Global.wallet_panel:child("wallet_coins_text")
 

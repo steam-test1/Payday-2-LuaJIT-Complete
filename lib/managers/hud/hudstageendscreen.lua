@@ -1918,9 +1918,7 @@ function HUDStageEndScreen:stage_money_counter_hide(t, dt)
 end
 
 function HUDStageEndScreen:safehouse_currency_init(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() then
 		self._wait_t = 0
@@ -2153,9 +2151,7 @@ function HUDStageEndScreen:coin_up(new_coins, alpha_multi)
 end
 
 function HUDStageEndScreen:safehouse_currency_fade_in(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() or not self._safehouse_data then
 		self:step_stage_up()
@@ -2185,10 +2181,7 @@ function HUDStageEndScreen:safehouse_currency_fade_in(t, dt)
 end
 
 function HUDStageEndScreen:safehouse_currency_count(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
-
+	local safehouse_manager = managers.custom_safehouse
 	local data = self._safehouse_data
 
 	if not safehouse_manager:unlocked() or not data then
@@ -2343,9 +2336,7 @@ function HUDStageEndScreen:safehouse_currency_trophies(t, dt)
 end
 
 function HUDStageEndScreen:safehouse_currency_hide(t, dt)
-	local safehouse_manager
-
-	safehouse_manager = managers.custom_safehouse
+	local safehouse_manager = managers.custom_safehouse
 
 	if not safehouse_manager:unlocked() or not self._safehouse_data then
 		self:step_stage_up()

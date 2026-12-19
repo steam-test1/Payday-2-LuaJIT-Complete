@@ -579,10 +579,7 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		cg22_personal_1 = {
 			grenade_type = "xmas_snowball",
-			stat = "cg22_personal_1",
-			mutators = {
-				"MutatorCG22"
-			}
+			stat = "cg22_personal_1"
 		}
 	}
 	self.shotgun_single_shot_kills = {
@@ -1026,18 +1023,12 @@ function AchievementsTweakData:init(tweak_data)
 		},
 		cg22_personal_2 = {
 			stat = "cg22_personal_2",
-			mutators = {
-				"MutatorCG22"
-			},
 			weapons = {
 				"victor"
 			}
 		},
 		cg22_personal_3 = {
 			stat = "cg22_personal_3",
-			mutators = {
-				"MutatorCG22"
-			},
 			weapons = {
 				"victor"
 			},

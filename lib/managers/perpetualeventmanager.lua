@@ -468,11 +468,11 @@ function PerpetualEventManager.tweak_christmas_heists(tweak_data)
 	tweak_data.narrative.jobs.tag_xmas.variation = true
 	tweak_data.narrative.jobs.tag_wrapper.variation_wrapper = {
 		{
-			id = "hox_xmas",
+			id = "tag_xmas",
 			name_id = "heist_variation_xmas"
 		},
 		{
-			id = "hox",
+			id = "tag",
 			name_id = "heist_variation_regular"
 		}
 	}

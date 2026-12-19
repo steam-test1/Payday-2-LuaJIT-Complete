@@ -193,11 +193,8 @@ function PlayerProfileGuiObject:init(ws)
 	max_left_len = math.max(max_left_len, total_money_text:w())
 
 	local skillpoint_top = math.round(total_money_text:bottom())
-	local unlocked = false
-	local coins = 0
-
-	unlocked = managers.custom_safehouse:unlocked()
-	coins = managers.custom_safehouse:coins()
+	local unlocked = managers.custom_safehouse:unlocked()
+	local coins = managers.custom_safehouse:coins()
 
 	if unlocked then
 		local coin_text = panel:text({

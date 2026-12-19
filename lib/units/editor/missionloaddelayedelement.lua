@@ -3,6 +3,7 @@ MissionLoadDelayedElement.SAVE_UNIT_POSITION = false
 MissionLoadDelayedElement.SAVE_UNIT_ROTATION = false
 MissionLoadDelayedElement.LINK_VALUES = {
 	{
+		layer = "Statics",
 		output = true,
 		table_value = "unit_ids",
 		type = "load"

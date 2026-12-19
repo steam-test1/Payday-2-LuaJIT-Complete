@@ -5027,7 +5027,8 @@ function WeaponFactoryTweakData:_init_content_jobs()
 		forbids = {
 			"wpn_fps_upg_o_xpsg33_magnifier",
 			"wpn_fps_upg_o_sig"
-		}
+		},
+		adds = {}
 	}
 	self.parts.wpn_fps_upg_o_eotech_xps = {
 		a_obj = "a_o",
@@ -68289,7 +68290,6 @@ end
 function WeaponFactoryTweakData:_init_bleckert()
 	local path_to_fps = "units/pd2_dlc_auc/weapons/wpn_fps_sho_bleckert_pts/"
 	local path_to_tps = "units/pd2_dlc_auc/weapons/wpn_third_sho_bleckert_pts/"
-	local FALLOFF_TEMPLATE = WeaponFalloffTemplate.setup_weapon_falloff_templates()
 	local optics = {
 		"wpn_fps_upg_o_specter",
 		"wpn_fps_upg_o_aimpoint",
@@ -68931,7 +68931,6 @@ end
 function WeaponFactoryTweakData:_init_perry()
 	local path_to_fps = "units/pd2_dlc_xm26/weapons/wpn_fps_snp_perry_pts/"
 	local path_to_tps = "units/pd2_dlc_xm26/weapons/wpn_third_snp_perry_pts/"
-	local FALLOFF_TEMPLATE = WeaponFalloffTemplate.setup_weapon_falloff_templates()
 	local optics = {
 		"wpn_fps_upg_o_shortdot_vanilla",
 		"wpn_fps_upg_o_northtac",

@@ -187,13 +187,13 @@ function ContractBrokerGui:_create_job_data()
 			include_job = self._job_filter(job_id, contact, job_tweak, contact_tweak)
 		else
 			include_job = not tweak_data.narrative:is_wrapped_to_job(job_id) and not job_tweak.variation
-			include_job = include_job and contact_tweak and not contact_tweak.hidden and not job_tweak.variation
+			include_job = include_job and contact_tweak and not contact_tweak.hidden
 		end
 
 		dlc = not job_tweak.dlc or managers.dlc:is_dlc_unlocked(job_tweak.dlc)
 
-		if not dlc then
-			include_job = not managers.dlc:should_hide_unavailable(job_tweak.dlc)
+		if not dlc and managers.dlc:should_hide_unavailable(job_tweak.dlc) then
+			include_job = false
 		end
 
 		if include_job then

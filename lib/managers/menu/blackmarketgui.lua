@@ -16060,9 +16060,7 @@ function BlackMarketGui:purchase_weapon_mod_callback(data)
 		return
 	end
 
-	local coins = 0
-
-	coins = managers.custom_safehouse:coins()
+	local coins = managers.custom_safehouse:coins()
 
 	if coins < data.cc_cost then
 		local dialog_data = {}
@@ -18206,9 +18204,7 @@ function BlackMarketGui:buy_crew_item_callback(data)
 		item = data.name_localized,
 		cost = cost
 	}
-	local coins = 0
-
-	coins = managers.custom_safehouse:coins()
+	local coins = managers.custom_safehouse:coins()
 
 	if cost <= coins then
 		local dialog_data = {}
